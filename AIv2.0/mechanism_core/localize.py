@@ -20,7 +20,8 @@ class Localization:
     wt: str
     numbering_ok: bool
     observed_aa: Optional[str]
-    domain: str = ""
+    domain: str = ""                      # innermost architecture feature (display convenience)
+    domains: list = field(default_factory=list)   # ALL matching (Chain + domain + motif may each matter)
     burial: str = "unresolved"            # buried | intermediate | surface | unresolved
     plddt: float = 0.0
     charge_neighbors: list = field(default_factory=list)   # (resnum, aa, sign)
@@ -30,7 +31,7 @@ class Localization:
     notes: list = field(default_factory=list)
 
 
-def localize(gene, acc, pos, wt):
+def localize(gene, acc, pos, wt, structure=None):
     ok, obs = uniprot.verify_residue(acc, pos, wt)
     loc = Localization(gene, acc, pos, wt, ok, obs)
     if not ok:
@@ -42,15 +43,19 @@ def localize(gene, acc, pos, wt):
 
     for ft in uniprot.features(acc, uniprot.ARCHITECTURE_TYPES):
         if ft["start"] <= pos <= ft["end"]:
-            loc.domain = ft["desc"] or ft["type"]   # innermost wins (features are nested outer->inner)
+            loc.domains.append(ft["desc"] or ft["type"])
+    if loc.domains:
+        loc.domain = loc.domains[-1]   # innermost, for display/quick checks
 
     sites = uniprot.features(acc, uniprot.FUNCTIONAL_SITE_TYPES)
-    mp = alphafold.model_path(acc)
-    if not mp:
-        loc.notes.append(f"no local AlphaFold model for {acc} — structural fields unresolved")
-        return loc
-
-    s = ProteinStructure(mp)
+    if structure is not None:
+        s = structure                       # batch: load once, reuse across all variants
+    else:
+        mp = alphafold.model_path(acc)
+        if not mp:
+            loc.notes.append(f"no local AlphaFold model for {acc} — structural fields unresolved")
+            return loc
+        s = ProteinStructure(mp)
     if not s.has(pos):
         loc.notes.append(f"residue {pos} absent from model")
         return loc
@@ -60,5 +65,8 @@ def localize(gene, acc, pos, wt):
     loc.cys_neighbors = s.near_cys(pos)
     loc.exposed_interface_candidate = s.is_exposed(pos)
     if sites:
-        loc.near_site_angstrom = round(s.min_distance_to(pos, [x["start"] for x in sites]), 1)
+        targets = []
+        for x in sites:                       # expand site RANGES, not just start (Nova's bug catch)
+            targets.extend(range(x["start"], x["end"] + 1))
+        loc.near_site_angstrom = round(s.min_distance_to(pos, targets), 1)
     return loc

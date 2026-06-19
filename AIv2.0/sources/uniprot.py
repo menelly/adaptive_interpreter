@@ -23,7 +23,9 @@ def fetch(acc):
         return json.loads(f.read_text())
     url = f"https://rest.uniprot.org/uniprotkb/{acc}.json"
     data = json.loads(urllib.request.urlopen(url, timeout=30).read().decode())
-    f.write_text(json.dumps(data))
+    tmp = f.with_suffix(".json.tmp")     # atomic-ish: a failed fetch never leaves corrupt cache
+    tmp.write_text(json.dumps(data))
+    tmp.replace(f)
     return data
 
 
@@ -48,10 +50,13 @@ def features(acc, types=None):
         t = ft["type"]
         if types and t not in types:
             continue
+        loc = ft.get("location", {})
+        start = (loc.get("start") or {}).get("value")
+        end = (loc.get("end") or {}).get("value")
+        if start is None or end is None:     # UniProt uncertain/unknown positions — skip cleanly
+            continue
         out.append({
-            "type": t,
-            "start": ft["location"]["start"]["value"],
-            "end": ft["location"]["end"]["value"],
+            "type": t, "start": start, "end": end,
             "desc": ft.get("description", ""),
             "ligand": (ft.get("ligand") or {}).get("name", ""),
         })

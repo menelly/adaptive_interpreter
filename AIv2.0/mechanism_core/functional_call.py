@@ -26,25 +26,29 @@ The corpse-magnitude (ΔΔG) and engagement scoring are the next build; until th
 the honest status and flags what it could not resolve.
 """
 from mechanism_core.schema import (
-    MechanismStatus, FunctionalDirection, DominanceBehavior, EvidenceBasis, Tracked, Resolution,
+    MechanismStatus, FunctionalDirection, DominanceBehavior, EvidenceBasis,
 )
+from mechanism_core import ddg_heuristic
 
-# residues whose loss of a small side chain is a structural "corpse" when buried/in a helix
-_HELIX_BREAKER = "P"  # proline
+_HELIX_BREAKER = "P"
 
 
 def first_pass(loc, wt, mut, *, multimer_available=False):
     """
-    Honest first-pass functional routing over a Localization.
-    Returns a dict of {status, direction, dominance, evidence, confidence, reason, unresolved[]}.
-    Conservative: it will say UNRESOLVED rather than guess a direction it can't support yet.
+    Honest first-pass functional routing over a Localization. Returns a dict including
+    `effect_basin` ∈ {loss_corpse, altered_function, no_detected_perturbation, unresolved}
+    and `ddg_heuristic` (pseudo-kcal/mol, LOW confidence). The invention: "perturbed + no corpse
+    + engaged" is a FIRST-CLASS state (the DN/GOF basin); the engine says UNRESOLVED rather than
+    guess a sign it cannot support (collagen taught us why).
     """
     out = {
         "status": MechanismStatus.UNRESOLVED_INSUFFICIENT_CONTEXT,
+        "effect_basin": "unresolved",
         "direction": FunctionalDirection.UNRESOLVED,
         "dominance": DominanceBehavior.UNRESOLVED,
         "evidence": EvidenceBasis.PRINCIPLED_PREDICTION,
         "confidence": 0.0,
+        "ddg_heuristic": None,
         "reason": "",
         "unresolved": [],
     }
@@ -53,41 +57,52 @@ def first_pass(loc, wt, mut, *, multimer_available=False):
         out["unresolved"].append("residue_identity")
         return out
 
-    # ---- corpse check (loss signature) ----
-    # helix-breaking proline, or a charge buried in the core: legible destabilization → LOF
-    helical_domain = any(k in (loc.domain or "").lower() for k in ("coiled", "helic"))
-    proline_into_structure = (mut == _HELIX_BREAKER and loc.burial in ("buried", "intermediate"))
-    if proline_into_structure:
-        out.update(status=MechanismStatus.DETECTED_PERTURBATION,
-                   direction=FunctionalDirection.LOSS,
-                   reason="proline introduced into folded/helical region → backbone break → loss corpse",
-                   confidence=0.7)
+    helical = any(k in (loc.domain or "").lower() for k in ("coiled", "helic"))
+    near_site = (loc.near_site_angstrom is not None and loc.near_site_angstrom <= 8.0)
+    salt_bridge = wt in "RKHDE" and any(len(c) >= 4 and c[3] <= 3.4 for c in loc.charge_neighbors)
+    engaged = bool(loc.domains) and (near_site or salt_bridge or bool(loc.cys_neighbors)
+                                     or loc.exposed_interface_candidate or helical)
+
+    # proline into a folded/helical region: a backbone loss-corpse the side-chain ΔΔG underrates
+    if mut == _HELIX_BREAKER and loc.burial in ("buried", "intermediate"):
+        out.update(status=MechanismStatus.DETECTED_PERTURBATION, effect_basin="loss_corpse",
+                   direction=FunctionalDirection.LOSS, confidence=0.65,
+                   reason="proline into a folded/" + ("helical " if helical else "") +
+                          "region → backbone break → loss corpse")
         return out
 
-    # ---- benign exit: nothing engaged, conservative, no corpse ----
-    if loc.burial == "surface" and not loc.charge_neighbors and not loc.cys_neighbors:
+    ddg, terms = ddg_heuristic.estimate(wt, mut, loc.burial, loc.charge_neighbors, helical=helical)
+    out["ddg_heuristic"] = ddg
+    tdesc = "; ".join(terms) if terms else "no destabilizing term"
+
+    if ddg >= ddg_heuristic.DESTABILIZING:
+        out.update(status=MechanismStatus.DETECTED_PERTURBATION, effect_basin="loss_corpse",
+                   direction=FunctionalDirection.LOSS, confidence=0.55,
+                   reason=f"heuristic ΔΔG≈{ddg} kcal/mol ({tdesc}) → destabilizing loss corpse")
+        out["unresolved"].append("ddG is heuristic — confirm with FoldX/ThermoMPNN")
+        if loc.burial == "buried":
+            out["unresolved"].append("core_vs_functional_cleft")
+        return out
+
+    if ddg <= ddg_heuristic.TOLERATED:
+        if engaged:
+            out.update(status=MechanismStatus.DETECTED_PERTURBATION, effect_basin="altered_function",
+                       confidence=0.4,
+                       reason=f"heuristic ΔΔG≈{ddg} (stability barely touched) but in an engaged region "
+                              f"→ ALTERED FUNCTION (DN vs GAIN), not destabilization")
+            out["unresolved"].append("assembly_or_regulatory_element"
+                                     + ("" if multimer_available else " (no multimer model)"))
+            return out
         out.update(status=MechanismStatus.NO_DETECTED_PERTURBATION,
-                   reason="surface, conservative environment, no functional element engaged",
-                   confidence=0.5)
+                   effect_basin="no_detected_perturbation", confidence=0.5,
+                   reason=f"heuristic ΔΔG≈{ddg} (tolerated) + no functional element engaged")
         return out
 
-    # ---- altered-function basin: perturbation present, but is there a corpse? ----
-    # deep buried core + non-radical change = stability axis only; if the change is mild it's
-    # tolerated (collagen V1374M). Radical buried change = corpse → LOF.
-    if loc.burial == "buried":
-        out.update(status=MechanismStatus.DETECTED_PERTURBATION,
-                   reason="buried-core change — stability axis; magnitude depends on ΔΔG (not yet computed)",
-                   confidence=0.3)
-        out["unresolved"].append("ddG_magnitude")
-        return out
-
-    # exposed / intermediate + engaged (charge/cys/site) but no corpse → the altered-function basin.
-    # Direction (DN vs GOF) needs to know if the perturbed element is OUTPUT vs REGULATION —
-    # which usually needs the multimer/regulatory annotation. Honest UNRESOLVED, flagged.
+    # borderline ΔΔG — a real engine would decide loss-vs-tolerated
     out.update(status=MechanismStatus.DETECTED_PERTURBATION,
-               reason="functional-surface perturbation, no destabilization corpse → ALTERED FUNCTION "
-                      "(DN vs GAIN), but the perturbed element (output vs regulation) is not resolvable "
-                      "from the monomer",
-               confidence=0.4)
-    out["unresolved"].append("assembly_or_regulatory_element (needs multimer / regulatory annotation)")
+               effect_basin="altered_function" if engaged else "unresolved", confidence=0.35,
+               reason=f"heuristic ΔΔG≈{ddg} borderline ({tdesc}); a real ΔΔG would decide loss-vs-tolerated")
+    out["unresolved"].append("borderline_ddG — confirm with FoldX/ThermoMPNN")
+    if engaged:
+        out["unresolved"].append("assembly_or_regulatory_element")
     return out

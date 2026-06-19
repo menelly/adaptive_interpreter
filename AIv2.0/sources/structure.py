@@ -59,13 +59,25 @@ class ProteinStructure:
 
     # ---- geometry ----
     @staticmethod
-    def _d(a, b):
+    def _atom_distance(a, b):
+        """Euclidean distance between two atoms stored as (name, x, y, z, bfactor)."""
         return math.sqrt((a[1]-b[1])**2 + (a[2]-b[2])**2 + (a[3]-b[3])**2)
 
     def has(self, n): return n in self.res
-    def aa(self, n): return self.res[n].aa
-    def _heavy(self, n): return self.res[n].atoms
+
+    def _require(self, n):
+        if n not in self.res:
+            raise KeyError(f"residue {n} not found in {self.path.name} "
+                           f"(isoform/numbering mismatch?)")
+
+    def aa(self, n):
+        self._require(n); return self.res[n].aa
+
+    def _heavy(self, n):
+        self._require(n); return self.res[n].atoms
+
     def _side(self, n):
+        self._require(n)
         sc = [a for a in self.res[n].atoms if a[0] not in BACKBONE]
         return sc or self.res[n].atoms
 
@@ -79,14 +91,20 @@ class ProteinStructure:
             if o == n:
                 continue
             for a in r.atoms:
-                if any(self._d(a, x) < cutoff for x in t):
+                if any(self._atom_distance(a, x) < cutoff for x in t):
                     c += 1
         self._cn[key] = c
         return c
 
-    def _percentiles(self):
+    def _percentiles(self, sample_cap=400):
+        """Burial calibration. For big proteins (MYO7A ~2200 res) calibrate from an evenly
+        spaced sample rather than every residue — the quartiles are stable and it's ~Nx faster."""
         if self._pct is None:
-            allcn = sorted(self.contact_number(n) for n in self.res)
+            nums = sorted(self.res)
+            if len(nums) > sample_cap:
+                step = max(1, len(nums) // sample_cap)
+                nums = nums[::step]
+            allcn = sorted(self.contact_number(n) for n in nums)
             self._pct = (allcn[len(allcn)//4], statistics.median(allcn), allcn[3*len(allcn)//4])
         return self._pct
 
@@ -104,17 +122,19 @@ class ProteinStructure:
         return sum(x[4] for x in a) / len(a)
 
     def charge_environment(self, n, cutoff=4.5):
-        """Acidic/basic residues whose sidechain comes within cutoff of n's sidechain (salt bridges)."""
+        """Acidic/basic residues whose sidechain comes within cutoff of n's sidechain.
+        Returns (resnum, aa, sign, min_dist_A) — distance matters: ~2.7-3.2 Å is salt-bridge
+        geometry, ~4-4.5 Å is merely 'nearby' (different confidence; Nova's note)."""
         sc = self._side(n); out = []
         for o, r in self.res.items():
             if o == n:
                 continue
+            if r.aa not in ACIDIC and r.aa not in BASIC:
+                continue
             so = [a for a in r.atoms if a[0] not in BACKBONE] or r.atoms
-            if min(self._d(a, x) for a in so for x in sc) < cutoff:
-                if r.aa in ACIDIC:
-                    out.append((o, r.aa, "-"))
-                elif r.aa in BASIC:
-                    out.append((o, r.aa, "+"))
+            md = min(self._atom_distance(a, x) for a in so for x in sc)
+            if md < cutoff:
+                out.append((o, r.aa, "-" if r.aa in ACIDIC else "+", round(md, 1)))
         return out
 
     def near_cys(self, n, cutoff=6.0):
@@ -124,7 +144,7 @@ class ProteinStructure:
             if o == n or r.aa != "CYS":
                 continue
             so = [a for a in r.atoms if a[0] not in BACKBONE] or r.atoms
-            if min(self._d(a, x) for a in so for x in sc) < cutoff:
+            if min(self._atom_distance(a, x) for a in so for x in sc) < cutoff:
                 out.append(o)
         return out
 
@@ -135,5 +155,5 @@ class ProteinStructure:
                 continue
             for a in self._heavy(tr):
                 for x in t:
-                    best = min(best, self._d(a, x))
+                    best = min(best, self._atom_distance(a, x))
         return best
