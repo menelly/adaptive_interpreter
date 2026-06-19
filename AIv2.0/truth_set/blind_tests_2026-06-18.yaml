@@ -1,0 +1,46 @@
+# AIv2.0 — blind-test truth set (2026-06-18).
+# Real variants run BLIND (predicted from structure+chemistry, no proxies, before the key was
+# revealed), then scored against the held key. Keyed to MECHANISM where known. This is the
+# regression set: the engine must reach these by feature reasoning, never by gene special-case.
+# Numbering is the canonical UniProt accession; the numbering guard verifies residue identity.
+
+# Round 1 — ATP5F1A (P25705). Method scored ~4/5; the DN calls were right FOR THE RIGHT REASON
+# (salt-bridge disruption), validating the stability/interface axis on a multimeric enzyme.
+atp5f1a:
+  acc: P25705
+  variants:
+    - {v: R182V, outcome: pathogenic, mechanism: DN, basis: "breaks R182-E350 salt bridge", predicted: damaging, hit: true}
+    - {v: R207H, outcome: pathogenic, mechanism: DN, basis: "buried Arg anchoring E350/D390 cluster", predicted: damaging, hit: true}
+    - {v: I130R, outcome: unclassified_too_new, mechanism: null, basis: "buried charge next to K132", predicted: damaging, hit: null}
+    - {v: L109S, outcome: pathogenic, mechanism: null, basis: "Leu->Ser semi-buried", predicted: "hedged coin-flip", hit: partial, lesson: "under-called a real signal"}
+    - {v: L174V, outcome: benign, mechanism: null, predicted: benign, hit: true}
+    - {v: I223V, outcome: benign, mechanism: null, predicted: "benign (flagged pocket-adjacent)", hit: true}
+
+# Round 2 — Collagen. The method got it BACKWARDS at high confidence — the wrong-axis failure.
+# Lesson: for fibrillar collagen, STABILITY is the wrong axis; pathogenicity is assembly/fibril
+# specificity. The new decision tree converts the confident inversions to honest-unresolved
+# (V1374M fixed to benign; D854E/T1367S no longer cleared) — full resolution needs the
+# multimer/fibril interface (not yet ingested).
+collagen:
+  variants:
+    - {gene: COL5A2, acc: P05997, v: D854E, outcome: LP,    note: "helix Y-position; OLD=benign(WRONG); needs fibril-contact model"}
+    - {gene: COL5A2, acc: P05997, v: V859A, outcome: benign, note: "helix X-position; OLD=benign(right)"}
+    - {gene: COL1A1, acc: P02452, v: T1367S, outcome: pathogenic, note: "C-prop; OLD=benign(WRONG); needs chain-selection interface"}
+    - {gene: COL1A1, acc: P02452, v: D1347N, outcome: benign, note: "OLD=benign(right)"}
+    - {gene: COL1A1, acc: P02452, v: V1374M, outcome: benign, note: "buried core; OLD=DAMAGING(WRONG); NEW=benign (stability!=collagen axis)"}
+    - {gene: COL1A1, acc: P02452, v: D1413G, outcome: pathogenic, note: "next to disulfide C1415; OLD/NEW=concerning(right)"}
+
+# Round 3 — STAT1/STAT3, the DN+GOF clusterfuck. Method went 8/8 on benign-vs-pathogenic and
+# 2/2 on LOF direction; the four GOF-prone ones were honestly flagged "perturbed, direction
+# unresolved" -- which is the GOF signature itself (Ren's leap: perturbation without a loss
+# corpse == gain). NOTE: R382W/V637M are STAT3 (recurrent GOF hotspots) -- partial prior.
+stat:
+  variants:
+    - {gene: STAT1, acc: P42224, v: Q63R,  outcome: benign,     predicted: benign, hit: true}
+    - {gene: STAT1, acc: P42224, v: Q67P,  outcome: pathogenic, mechanism: LOF, predicted: LOF, hit: true}
+    - {gene: STAT1, acc: P42224, v: R70P,  outcome: pathogenic, mechanism: LOF, predicted: LOF, hit: true}
+    - {gene: STAT1, acc: P42224, v: D165G, outcome: pathogenic, mechanism: GOF, predicted: "perturbed, dir-unresolved", hit: "flagged, not missed"}
+    - {gene: STAT1, acc: P42224, v: T295K, outcome: pathogenic, mechanism: GOF, predicted: "perturbed, dir-unresolved", hit: "flagged, not missed"}
+    - {gene: STAT3, acc: P40763, v: R382W, outcome: pathogenic, mechanism: GOF, predicted: "prior+wrong-sign-flag", hit: "flagged"}
+    - {gene: STAT3, acc: P40763, v: V637M, outcome: pathogenic, mechanism: GOF, predicted: "perturbed, dir-unresolved", hit: "flagged, not missed"}
+    - {gene: STAT3, acc: P40763, v: V461L, outcome: benign,     predicted: benign, hit: true}
