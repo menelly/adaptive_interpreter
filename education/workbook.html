@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Worksheet · AdaptiveInterpreter Education</title>
+<meta name="description" content="Before you look at your DNA data: a private, in-browser worksheet to decide what you want to know — and what you do NOT want to know.">
+<link rel="stylesheet" href="assets/css/education.css">
+<style>
+/* ---- workbook-specific (Ren palette, inherits education.css vars) ---- */
+.wb{max-width:760px;margin:0 auto;padding:26px 24px 10px}
+.wb .eyebrow{color:var(--jewel);font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-size:12px;margin:0 0 6px}
+.wb h1{font-size:32px;line-height:1.15;color:var(--plum-d);margin:.05em 0 .25em;letter-spacing:-.01em}
+.wb .lede{color:var(--soft);font-size:16.5px;margin:0 0 14px}
+.privacy{display:flex;gap:10px;align-items:flex-start;background:var(--plum-l);border:1px solid var(--line);
+ border-radius:12px;padding:13px 15px;margin:6px 0 26px;font-size:14.5px;color:var(--plum-d)}
+.privacy b{color:var(--jewel-d)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px;margin:0 0 20px;box-shadow:0 1px 10px rgba(76,42,119,.05)}
+.card > h2{display:flex;align-items:flex-start;gap:13px;font-size:21px;color:var(--plum-d);margin:0 0 4px;line-height:1.2}
+.card .qn{flex:none;width:34px;height:34px;border-radius:9px;background:var(--plum);color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center}
+.card .hint{color:var(--soft);font-size:15px;margin:2px 0 14px;padding-left:47px}
+.card .body{padding-left:47px}
+@media(max-width:560px){.card .hint,.card .body{padding-left:0}}
+label.fieldlbl{display:block;font-weight:600;color:var(--plum-d);font-size:14.5px;margin:0 0 6px}
+textarea,input[type=text]{width:100%;font:inherit;font-size:15.5px;color:var(--ink);background:#fffdfb;
+ border:1px solid var(--line);border-radius:10px;padding:11px 13px;resize:vertical}
+textarea:focus,input[type=text]:focus{outline:2px solid var(--plum);border-color:var(--plum)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 4px}
+.chip{font-size:13px;color:var(--plum-d);background:var(--plum-l);border:1px solid var(--line);border-radius:999px;padding:4px 11px;cursor:pointer;user-select:none}
+.chip:hover{border-color:var(--plum)}
+.radio-row{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.opt{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:.12s;background:#fffdfb}
+.opt:hover{border-color:var(--plum)}
+.opt input{margin-top:3px;flex:none;width:18px;height:18px;accent-color:var(--plum)}
+.opt .ot{font-weight:600;color:var(--ink);font-size:15.5px}
+.opt .od{display:block;color:var(--soft);font-size:14px;font-weight:400;margin-top:2px;line-height:1.45}
+.opt.checked{border-color:var(--plum);background:var(--plum-l)}
+/* the "do NOT want to know" gate gets a distinct, careful red-tint treatment */
+.card.gate{border-color:var(--warn-b)}
+.card.gate > h2{color:var(--warn-ink)}
+.card.gate .qn{background:var(--warn-b)}
+.gate .opt.checked{border-color:var(--warn-b);background:var(--warn)}
+.gate .opt input{accent-color:var(--warn-b)}
+.gate-summary{margin-top:14px;padding:13px 15px;border-radius:12px;font-size:14.5px;line-height:1.5}
+.gate-summary.hiding{background:var(--warn);border:1px solid var(--warn-b);color:var(--warn-ink)}
+.gate-summary.open{background:var(--plum-l);border:1px solid var(--line);color:var(--plum-d)}
+.gate-summary b{color:var(--warn-b)}
+.ack .opt input{accent-color:var(--jewel)}
+.ack .opt.checked{border-color:var(--jewel);background:#fdeef5}
+/* the hard gate */
+.covenant{display:flex;gap:13px;align-items:flex-start;border:2px solid var(--warn-b);background:var(--warn);
+ border-radius:14px;padding:16px 17px;cursor:pointer;transition:.12s;margin:4px 0 4px}
+.covenant:hover{box-shadow:0 3px 14px rgba(192,57,43,.16)}
+.covenant.checked{background:#fff;border-color:var(--jewel-d);box-shadow:0 0 0 3px rgba(141,28,82,.12)}
+.covenant input{margin-top:3px;flex:none;width:21px;height:21px;accent-color:var(--warn-b)}
+.covenant.checked input{accent-color:var(--jewel-d)}
+.cov-text{font-size:16px;line-height:1.5;color:var(--warn-ink)}
+.covenant.checked .cov-text{color:var(--ink)}
+.cov-text b{color:var(--warn-b)}
+.covenant.checked .cov-text b{color:var(--jewel-d)}
+.cov-star{color:var(--warn-b);font-weight:800;font-size:18px}
+.cov-sub{color:var(--soft);font-size:14px;margin:18px 0 8px}
+.gate-hint{font-size:13px;color:var(--warn-b);font-weight:600}
+.gate-hint.hide{display:none}
+.actionbar{position:sticky;bottom:0;background:rgba(250,247,252,.97);backdrop-filter:blur(6px);
+ border-top:1px solid var(--line);padding:14px 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.btn{font:inherit;font-weight:700;font-size:15px;border-radius:999px;padding:11px 20px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-block}
+.btn-primary{background:var(--jewel);color:#fff}.btn-primary:hover{background:var(--jewel-d)}
+.btn-primary:disabled{background:#d8c7d6;cursor:not-allowed;box-shadow:none}
+.btn-ghost{background:#fff;color:var(--plum-d);border-color:var(--line)}.btn-ghost:hover{border-color:var(--plum)}
+.btn-text{background:none;color:var(--soft);border:none;cursor:pointer;font-size:13.5px;text-decoration:underline}
+.saved-note{font-size:13px;color:var(--soft);margin-left:auto}
+.saved-note.ok{color:var(--plum-d)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);background:var(--plum-d);color:#fff;
+ padding:11px 20px;border-radius:999px;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:40}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.sym-trigger{display:inline-block;margin-top:10px;background:none;border:none;color:var(--jewel);font:inherit;
+ font-size:14.5px;font-weight:600;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:2px;padding:0}
+.sym-trigger:hover{color:var(--jewel-d)}
+.modal-overlay{position:fixed;inset:0;background:rgba(37,26,48,.55);display:none;align-items:flex-start;
+ justify-content:center;z-index:50;padding:5vh 16px;overflow:auto}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border-radius:18px;max-width:740px;width:100%;box-shadow:0 14px 50px rgba(37,26,48,.4);overflow:hidden}
+.modal-head{padding:20px 22px 15px;border-bottom:1px solid var(--line);position:relative}
+.modal-head h3{margin:0 0 6px;color:var(--plum-d);font-size:21px}
+.modal-head p{margin:0;color:var(--soft);font-size:14px;line-height:1.55}
+.modal-head p b{color:var(--jewel-d)}
+.modal-x{position:absolute;right:14px;top:12px;background:none;border:none;font-size:26px;color:var(--soft);cursor:pointer;line-height:1}
+.modal-body{padding:6px 22px 14px;max-height:60vh;overflow:auto}
+.sym-cat{margin:18px 0 8px;color:var(--jewel);font-weight:700;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase}
+.sym-chips{display:flex;flex-wrap:wrap;gap:7px}
+.sym{font-size:14px;color:var(--plum-d);background:var(--plum-l);border:1px solid var(--line);border-radius:10px;
+ padding:7px 12px;cursor:pointer;text-align:left;font-family:inherit}
+.sym:hover{border-color:var(--plum)}
+.sym.added{background:var(--plum);color:#fff;border-color:var(--plum-d)}
+.sym.added::after{content:" ✓"}
+.modal-foot{padding:13px 22px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;background:var(--card)}
+.modal-foot .note{color:var(--soft);font-size:13px}
+/* print: clean worksheet for the doctor */
+@media print{
+ .banner,.chapnav,.actionbar,.chips,.privacy,.toast,.gate-summary.open,.prevnext{display:none!important}
+ body{background:#fff;font-size:12pt}
+ .card{box-shadow:none;break-inside:avoid;border-color:#bbb}
+ textarea,input[type=text]{border:1px solid #999}
+ a[href]::after{content:""}
+}
+</style>
+</head>
+<body>
+<div class="banner">📝 <strong>This worksheet stays in your browser.</strong> Nothing is uploaded. We never see it.</div>
+<!--TOPNAV--><nav class="chapnav"><a class="home" href="index.html">📖 The Guide</a><div class="pills"><a class="pill" href="pages/01-start-here.html"><span class="pn">1</span>Start</a><a class="pill active" href="workbook.html"><span class="pn">2</span>Before You Begin</a><a class="pill" href="pages/03-vocabulary.html"><span class="pn">3</span>Vocabulary</a><a class="pill" href="pages/04-rules-of-thumb.html"><span class="pn">4</span>Rules of Thumb</a><a class="pill" href="pages/05-genetic-genie.html"><span class="pn">5</span>Genetic Genie</a><a class="pill" href="pages/06-dbsnp.html"><span class="pn">6</span>dbSNP</a><a class="pill" href="pages/07-promethease.html"><span class="pn">7</span>Promethease</a><a class="pill" href="pages/08-whole-genome.html"><span class="pn">8</span>WGS Data</a><a class="pill" href="talking-to-ai.html"><span class="pn">9</span>Talking to an AI</a><a class="pill" href="resources.html"><span class="pn">10</span>Resources</a></div></nav><!--/TOPNAV-->
+
+<div class="wb">
+  <p class="eyebrow">Chapter 2 of 8 · Before You Begin</p>
+  <h1>Before You Begin</h1>
+  <p class="lede">Four questions to answer <em>before</em> you go digging — right here, no separate step.
+  Especially the one about what you do <strong>not</strong> want to know: your answer there decides what this
+  site will and won't show you later. Fill it in, <em>Save</em> it, or <em>Print</em> it for your doctor.</p>
+  <div class="privacy">🔒 <div><b>Your privacy is the whole point.</b> Everything you type here is saved only in
+  <b>your own browser</b> (nowhere else — not our server, not anyone's). Close the tab and it stays on your
+  device.</div></div>
+  <div class="bigwarn" style="margin:0 0 22px"><b>And the rule that outranks all four:</b> don't go looking for
+  something that isn't there. If you have no symptoms, no family history, no problems — don't borrow them. Even
+  if a marker says you have something, if you don't match the symptoms, <b>you don't have it.</b></div>
+</div>
+
+<form id="wb" class="wb" onsubmit="return false">
+
+  <!-- 1 -->
+  <section class="card">
+    <h2><span class="qn">1</span>What am I looking for?</h2>
+    <p class="hint">It sounds obvious, but it isn't. Symptoms of a specific condition? A family history you're chasing?
+    Just curious? Write it down so future-you remembers the mission.</p>
+    <div class="body">
+      <label class="fieldlbl" for="lookingFor">What I'm hoping to find (or rule out):</label>
+      <textarea id="lookingFor" rows="4" placeholder="e.g. I've had joint pain and stretchy skin my whole life and I'm wondering about a connective-tissue condition…"></textarea>
+      <div class="chips" id="lookChips">
+        <span class="chip">symptoms I already have</span>
+        <span class="chip">a condition that runs in my family</span>
+        <span class="chip">carrier status before having kids</span>
+        <span class="chip">medication / drug response</span>
+        <span class="chip">just curious</span>
+      </div>
+      <button type="button" class="sym-trigger" onclick="openSym()">🤔 Not sure what counts? Some things run in families so hard you stopped noticing — see the list →</button>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="card">
+    <h2><span class="qn">2</span>Why do I want to know it?</h2>
+    <p class="hint">How sure are you that you want to know — and what would you actually <em>do</em> with the answer?</p>
+    <div class="body">
+      <div class="radio-row" id="whyOpts">
+        <label class="opt"><input type="radio" name="why" value="curious"><span><span class="ot">Curiosity</span><span class="od">I'd like to understand my odds, but I'm not planning to change anything right now.</span></span></label>
+        <label class="opt"><input type="radio" name="why" value="behavior"><span><span class="ot">To take action</span><span class="od">If I learn something, I intend to change behaviors, screening, or talk to my doctor.</span></span></label>
+        <label class="opt"><input type="radio" name="why" value="family"><span><span class="ot">Family planning</span><span class="od">I want to understand what I might pass on to children.</span></span></label>
+        <label class="opt"><input type="radio" name="why" value="diagnostic"><span><span class="ot">A diagnostic odyssey</span><span class="od">I have unexplained symptoms and I'm looking for a place for my doctors to start.</span></span></label>
+      </div>
+      <label class="fieldlbl" for="why" style="margin-top:14px">Anything else about your "why":</label>
+      <textarea id="why" rows="2" placeholder="optional"></textarea>
+    </div>
+  </section>
+
+  <!-- 3 — THE GATE -->
+  <section class="card gate">
+    <h2><span class="qn">3</span>What do I absolutely <em>not</em> want to know?</h2>
+    <p class="hint">This is the most important question on the page. Some people never want to look at the Huntington's
+    gene. Some don't want their cancer risks. <b>There is no wrong answer</b> — knowing something you can't change,
+    and didn't want, can't be unknown. Check anything you'd rather <strong>not</strong> see, and this site will keep
+    it hidden. You can change this whenever you like.</p>
+    <div class="body">
+      <div class="radio-row" id="hideOpts">
+        <label class="opt"><input type="checkbox" name="hide" value="neuro"><span><span class="ot">Untreatable adult-onset brain &amp; nerve conditions</span><span class="od">e.g. Huntington's disease, ALS, frontotemporal dementia — things you currently can't prevent or cure.</span></span></label>
+        <label class="opt"><input type="checkbox" name="hide" value="alz"><span><span class="ot">Alzheimer's / late-onset dementia risk</span><span class="od">Risk markers (like APOE) — a probability, not a certainty, but heavy to carry.</span></span></label>
+        <label class="opt"><input type="checkbox" name="hide" value="cancer"><span><span class="ot">Hereditary cancer risk</span><span class="od">e.g. BRCA, Lynch syndrome and similar.</span></span></label>
+        <label class="opt"><input type="checkbox" name="hide" value="cardiac"><span><span class="ot">Sudden-cardiac-death conditions</span><span class="od">Inherited heart-rhythm and heart-muscle conditions.</span></span></label>
+        <label class="opt"><input type="checkbox" name="hide" value="carrier"><span><span class="ot">Carrier status</span><span class="od">Recessive conditions you wouldn't get yourself but could pass to children.</span></span></label>
+        <label class="opt"><input type="checkbox" name="hide" value="repro"><span><span class="ot">Anything tied to reproduction / family planning</span><span class="od">Keep family-planning-relevant findings out of view.</span></span></label>
+      </div>
+      <label class="fieldlbl" for="hideOther" style="margin-top:14px">Anything else I don't want to see:</label>
+      <input type="text" id="hideOther" placeholder="optional — in your own words">
+      <div class="gate-summary open" id="gateSummary">Right now you're choosing to <b>see everything</b>. Check anything above to hide it.</div>
+    </div>
+  </section>
+
+  <!-- 4 — THE HARD GATE -->
+  <section class="card ack">
+    <h2><span class="qn">4</span>The one promise that lets you in</h2>
+    <p class="hint">Looking at your own data can be empowering — and it can be heavy. Before you go any further, one agreement is required. It's the whole reason a site like this can exist: it's a starting line, never a finish line.</p>
+    <div class="body">
+      <label class="covenant" id="covenantBox">
+        <input type="checkbox" name="ack" value="covenant">
+        <span class="cov-text"><span class="cov-star">*</span> <b>I agree:</b> if I find a real result here that I recognize, I will take it to a qualified professional — someone with letters after their name. I understand that <b>nothing on this website is a diagnosis</b>, and that this is <b>never the end of the road, and never an exit</b> — only a place to start.</span>
+      </label>
+      <p class="cov-sub">A couple of things to also take on board:</p>
+      <div class="radio-row" id="ackOpts">
+        <label class="opt"><input type="checkbox" name="ack" value="upset"><span><span class="ot">Findings can be upsetting — and have real-world implications.</span><span class="od">There can be psychological weight, and in some places life-insurance implications, to what you learn.</span></span></label>
+        <label class="opt"><input type="checkbox" name="ack" value="private"><span><span class="ot">My answers stay in my browser.</span><span class="od">I understand this worksheet and my data are never uploaded.</span></span></label>
+      </div>
+    </div>
+  </section>
+</form>
+
+<div class="wb"><!--PREVNEXT--><nav class="prevnext"><a class="pn-prev" href="pages/01-start-here.html">← Start Here</a><a class="pn-toc" href="index.html">Contents</a><a class="pn-next" href="pages/03-vocabulary.html">Vocabulary →</a></nav><!--/PREVNEXT--></div>
+
+<div class="actionbar">
+  <button class="btn btn-primary" id="continueBtn" disabled onclick="onContinue()">Save &amp; continue to the tool →</button>
+  <span class="gate-hint" id="gateHint">🔒 agree to the promise in step 4 to continue</span>
+  <button class="btn btn-ghost" onclick="save(true)">Save</button>
+  <button class="btn btn-ghost" onclick="window.print()">Print</button>
+  <button class="btn-text" onclick="clearAll()">Clear worksheet</button>
+  <span class="saved-note" id="savedNote">not saved yet</span>
+</div>
+<!-- symptom helper modal -->
+<div class="modal-overlay" id="symModal" onclick="if(event.target===this)closeSym()">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Commonly-normalized symptoms">
+    <div class="modal-head">
+      <button class="modal-x" onclick="closeSym()" aria-label="Close">×</button>
+      <h3>Things you might have stopped noticing</h3>
+      <p>Some traits get passed around a family so much that everyone just assumes they're "normal" — so you never think to mention them. Tap anything that sounds like you and it'll be added to question&nbsp;1. <b>Having these does NOT mean you have a genetic condition</b> — plenty of perfectly healthy people have them. It's a memory-jogger, not a checklist. Patterns, symptoms, and family history together matter far more than any single trait.</p>
+    </div>
+    <div class="modal-body" id="symBody"></div>
+    <div class="modal-foot"><span class="note">Tap to add · they go into question 1</span>
+      <button class="btn btn-primary" style="margin-left:auto" onclick="closeSym()">Done</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = "ai_workbook_v1";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+const HIDE_LABELS = {
+  neuro:"untreatable adult-onset brain & nerve conditions", alz:"Alzheimer's / dementia risk",
+  cancer:"hereditary cancer risk", cardiac:"sudden-cardiac-death conditions",
+  carrier:"carrier status", repro:"reproduction / family-planning findings"
+};
+
+function gather(){
+  return {
+    v:1,
+    lookingFor: $("#lookingFor").value.trim(),
+    why: $("#why").value.trim(),
+    whyMode: ($$('input[name=why]').find(r=>r.checked)||{}).value || "",
+    hide: $$('input[name=hide]:checked').map(c=>c.value),
+    hideOther: $("#hideOther").value.trim(),
+    ack: Object.fromEntries($$('input[name=ack]').map(c=>[c.value, c.checked])),
+    savedAt: new Date().toISOString()
+  };
+}
+
+function apply(d){
+  if(!d) return;
+  $("#lookingFor").value = d.lookingFor||"";
+  $("#why").value = d.why||"";
+  $$('input[name=why]').forEach(r=> r.checked = (r.value===d.whyMode));
+  $$('input[name=hide]').forEach(c=> c.checked = (d.hide||[]).includes(c.value));
+  $("#hideOther").value = d.hideOther||"";
+  $$('input[name=ack]').forEach(c=> c.checked = !!(d.ack&&d.ack[c.value]));
+  refreshUI(d.savedAt);
+}
+
+function refreshUI(savedAt){
+  $$('.opt').forEach(o=>{ const i=o.querySelector('input'); o.classList.toggle('checked', i.checked); });
+  // gate summary
+  const hidden = $$('input[name=hide]:checked').map(c=>HIDE_LABELS[c.value]);
+  const other = $("#hideOther").value.trim();
+  if(other) hidden.push(other);
+  const g = $("#gateSummary");
+  if(hidden.length){
+    g.className = "gate-summary hiding";
+    g.innerHTML = "This site will <b>hide</b>: " + hidden.map(h=>"<b>"+h+"</b>").join(", ") + ". You can change this anytime.";
+  } else {
+    g.className = "gate-summary open";
+    g.innerHTML = "Right now you're choosing to <b>see everything</b>. Check anything above to hide it.";
+  }
+  // hard gate: the covenant + both understandings required to continue
+  const cov = $("#covenantBox"); if(cov) cov.classList.toggle('checked', cov.querySelector('input').checked);
+  const allAck = $$('input[name=ack]').every(c=>c.checked);
+  $("#continueBtn").disabled = !allAck;
+  const gh = $("#gateHint"); if(gh) gh.classList.toggle('hide', allAck);
+  // saved note
+  const n = $("#savedNote");
+  if(savedAt){ const t=new Date(savedAt); n.textContent = "saved "+t.toLocaleString(); n.className="saved-note ok"; }
+}
+
+let toastT;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
+
+function save(announce){
+  const d = gather();
+  localStorage.setItem(KEY, JSON.stringify(d));
+  refreshUI(d.savedAt);
+  if(announce) toast("Saved to this browser 🔒");
+}
+function clearAll(){
+  if(!confirm("Clear the whole worksheet from this browser? This can't be undone.")) return;
+  localStorage.removeItem(KEY);
+  $("#wb").reset(); $("#hideOther").value="";
+  refreshUI(null); $("#savedNote").textContent="not saved yet"; $("#savedNote").className="saved-note";
+  toast("Cleared");
+}
+function onContinue(){
+  save(false);
+  toast("Saved. The analysis tool is coming soon (Stage 4) — your choices will carry over.");
+}
+
+// ---- symptom helper (commonly-normalized traits associated with genetic conditions) ----
+const SYMPTOMS = {
+  "Bendy joints, stretchy skin & easy bruising": [
+    "double-jointed / can bend joints further than most people",
+    "soft, stretchy, or velvety skin",
+    "scars that widen or look like thin 'cigarette paper'",
+    "bruise easily, often without remembering how",
+    "joints that dislocate, 'sublux', or pop out",
+    "frequent sprains, flat feet, or 'weak ankles'",
+  ],
+  "Hands, feet & bones": [
+    "a noticeably short 4th or 5th finger or toe",
+    "a pinky finger that curves inward",
+    "unusually long, slender 'spider' fingers",
+    "webbed or fused fingers or toes",
+    "a single straight crease across the palm",
+    "much taller or shorter than the rest of my family for 'no reason'",
+  ],
+  "Heart, blood pressure & standing up": [
+    "fainting or nearly fainting, especially when standing",
+    "heart racing or pounding when I stand up",
+    "lightheaded, dizzy, or 'graying out' a lot",
+    "a heart murmur I was told was 'probably nothing'",
+    "relatives with aneurysms or sudden cardiac events when young",
+  ],
+  "Energy, temperature & digestion": [
+    "always cold hands and feet",
+    "fatigue that doesn't match how much I actually did",
+    "brain fog I've just learned to live with",
+    "gut problems 'everyone in the family has' (reflux, slow digestion, IBS-ish)",
+    "getting shaky, sweaty, or 'hangry' when I haven't eaten",
+  ],
+  "Brain & nerves": [
+    "migraines that run in the family",
+    "tremor, tics, or twitchy movements",
+    "autism / ADHD / neurodivergence clustering in the family",
+    "numbness, tingling, or muscle weakness",
+    "seizures or 'spacing-out' episodes",
+  ],
+  "Eyes, ears & teeth": [
+    "very nearsighted from a young age",
+    "hearing loss that runs in the family",
+    "crowded teeth, a high or narrow palate, or missing/extra teeth",
+    "a blue-ish tint to the whites of the eyes",
+    "lens or retina problems young",
+  ],
+  "Skin, hair & bleeding": [
+    "lots of moles, or flat tan 'café-au-lait' patches",
+    "going gray very early",
+    "frequent nosebleeds or very heavy periods",
+    "recurrent infections, or autoimmune conditions in the family",
+  ],
+};
+function renderSym(){
+  const b=$("#symBody"); b.innerHTML="";
+  for(const [cat,items] of Object.entries(SYMPTOMS)){
+    const h=document.createElement('div'); h.className='sym-cat'; h.textContent=cat; b.appendChild(h);
+    const wrap=document.createElement('div'); wrap.className='sym-chips';
+    items.forEach(t=>{ const s=document.createElement('button'); s.type='button'; s.className='sym'; s.textContent=t;
+      s.onclick=()=>addSym(t,s); wrap.appendChild(s); });
+    b.appendChild(wrap);
+  }
+}
+function addSym(text, el){
+  const ta=$("#lookingFor");
+  ta.value = (ta.value ? ta.value.replace(/\s*$/,'')+"; " : "") + text;
+  ta.dispatchEvent(new Event('input'));
+  el.classList.add('added');
+}
+function openSym(){ renderSym(); $("#symModal").classList.add('open'); }
+function closeSym(){ $("#symModal").classList.remove('open'); }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSym(); });
+
+// wire up
+$$('#wb input, #wb textarea').forEach(el=> el.addEventListener('input', ()=>refreshUI()));
+$$('#lookChips .chip').forEach(c=> c.addEventListener('click', ()=>{
+  const ta=$("#lookingFor"); ta.value = (ta.value? ta.value.replace(/\s*$/,'')+"; " : "") + c.textContent; ta.dispatchEvent(new Event('input'));
+}));
+// autosave (debounced) so nothing is lost even without pressing Save
+let autoT; $$('#wb input, #wb textarea').forEach(el=> el.addEventListener('input', ()=>{ clearTimeout(autoT); autoT=setTimeout(()=>save(false),700); }));
+// load
+apply(JSON.parse(localStorage.getItem(KEY)||"null"));
+refreshUI((JSON.parse(localStorage.getItem(KEY)||"null")||{}).savedAt);
+</script>
+</body>
+</html>

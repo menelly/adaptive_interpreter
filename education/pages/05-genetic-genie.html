@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genetic Genie · AdaptiveInterpreter</title>
+<link rel="stylesheet" href="../assets/css/education.css">
+</head><body>
+<div class="banner">📚 <strong>Educational, not diagnostic.</strong> Nothing here is medical advice. Your data never leaves your browser.</div>
+<nav class="chapnav"><a class="home" href="../index.html">📖 The Guide</a><div class="pills"><a class="pill" href="../pages/01-start-here.html"><span class="pn">1</span>Start</a><a class="pill" href="../workbook.html"><span class="pn">2</span>Before You Begin</a><a class="pill" href="../pages/03-vocabulary.html"><span class="pn">3</span>Vocabulary</a><a class="pill" href="../pages/04-rules-of-thumb.html"><span class="pn">4</span>Rules of Thumb</a><a class="pill active" href="../pages/05-genetic-genie.html"><span class="pn">5</span>Genetic Genie</a><a class="pill" href="../pages/06-dbsnp.html"><span class="pn">6</span>dbSNP</a><a class="pill" href="../pages/07-promethease.html"><span class="pn">7</span>Promethease</a><a class="pill" href="../pages/08-whole-genome.html"><span class="pn">8</span>WGS Data</a><a class="pill" href="../talking-to-ai.html"><span class="pn">9</span>Talking to an AI</a><a class="pill" href="../resources.html"><span class="pn">10</span>Resources</a></div></nav>
+<main class="chapter"><p class="eyebrow">Chapter 5 of 10</p><h1>Genetic Genie</h1><p class="chsub">The free first stop — reading a variant (gene, rsID, ref/alt, frequency, CADD) and chasing it through dbSNP and OMIM.</p><p>When I get access to a new 0.4x test, here are the steps I take:</p>
+<p>First, I upload it to Genetic Genie</p>
+<p>[<a href="https://genvue.geneticgenie.org" target="_blank" rel="noopener">https://genvue.geneticgenie.org</a>](<a href="https://genvue.geneticgenie.org" target="_blank" rel="noopener">https://genvue.geneticgenie.org</a>)</p>
+<p>This is a completely free, relatively simple to use website that will tell you some of your stuff that comes up in <strong>ClinVar</strong> (aggregates information about genomic variation and its relationship to human health, it’s basically the repository for all disease &lt;minus cancer, that’s COSMIC&gt;) including pharmaceutical data, which some other sites no longer do. (Minor editor note since writing this: I have no idea how often GG updates, but it still isn&#x27;t pulling in a pathogenic variant classified in 2022 for me, which I find annoying. It genuinely makes me wonder how far behind they are.)</p>
+<aside class="editor-note">2026 update: Genetic Genie now accepts whole genome (WGS) VCF files too, not just 0.4x chip reports — so if you have WGS, this is still your first stop. You’ll just get a lot more results to sift through.</aside>
+<figure><img src="../assets/img/image1.png" alt="figure 1 from the guide" loading="lazy"></figure>
+<p>This is an example of a “Conflicting/Uncertain” gene in Genetic Genie.  It’s a hemachromatosis gene (although this one is not mine).  You can see on the left that it’s in gene HFE, the Variant (this will be important if you want to share the info with your doctor), the rsID, the ref (what the majority of the world has at that location &lt;again theoretically&gt;), the alt (what you have in one/two position), the frequency (the GMAF on that would be 0.01258) and CADD.  (The higher the CADD score, the more deleterious the variant is.  Anything under 20 or so I’ve normally seen marked as benign. I’m sure there’s an exception.  I haven’t found it yet, though.)</p>
+<p>On the right, you can see that you’re Heterozygous, meaning that you’re just a carrier for hemachromatosis (providing you don’t have another variant somewhere else in the gene).</p>
+<p>The links at the bottom are very useful.  I’m gonna be honest and say I never use LitVar.  I don’t read the publications as much as I probably should.  The second link, SNPedia, is very useful for someone using a 0.4x test, because it will tell you if this is a common miscall.  In fact, let’s go do that now.</p>
+<figure><img src="../assets/img/image2.png" alt="figure 2 from the guide" loading="lazy"></figure>
+<p>Note how both the homozygous and heterozygous are red?  That shows that they’re both “bad” or that it isn’t a common miscall.  (Now, that does NOT mean that they necessarily read your information right at this location!  But it does mean that this is not a commonly miscalled location.)</p>
+<p>The next page, dbSNP, is one of my favorites, and you can get a ton of information there.</p>
+<figure><img src="../assets/img/image3.png" alt="figure 3 from the guide" loading="lazy"></figure>
+<p>Look at all that information!</p>
+<p>Wait!  Wait!  Come back!  (OK, I’m teasing.)</p>
+<p>Here’s the important information on here.  (Well, it all can be, but for your purposes:  Clinical significance.</p>
+<figure><img src="../assets/img/image4.png" alt="figure 4 from the guide" loading="lazy"></figure>
+<p>Now, you may be going “wait, this is pathogenic for Hemochromatosis, and all I have to go on for knowing it’s autosomal recessive is the person writing the book?” Well, no. Let’s show you where to look that up, too.  Click the NEXT link on Genetic Genie:  OMIM.  You’ll see it pop up immediately saying “hemachromatosis, AR”, and you can breathe easily knowing that it really is autosomal recessive.</p>
+<p>See how useful Genetic Genie is?  And it’s free!</p>
+<p>Don’t worry, we’ll go back to how to navigate dbSNP later. (Editors note again: I am very quickly proofreading this to pop it up on the WGS page and I genuinely have no idea if I ever got around to adding that part.) It’s an incredibly useful site.</p>
+<p>So, Genetic Genie will show you the following, off either your 23andme/Ancestry report, or your .vcf file, based on what it can find in ClinVar.</p>
+<figure><img src="../assets/img/image5.png" alt="figure 5 from the guide" loading="lazy"></figure>
+<p>It will actually show some pharmacogentic stuff:</p>
+<figure><img src="../assets/img/image6.png" alt="figure 6 from the guide" loading="lazy"></figure>
+<p>And this is what it looks like when something flags as pathogenic, vs one that flags as benign, even when both are quite rare.  (Notice the huge difference in CADD scores.)</p>
+<figure><img src="../assets/img/image7.png" alt="figure 7 from the guide" loading="lazy"></figure><nav class="prevnext"><a class="pn-prev" href="../pages/04-rules-of-thumb.html">← Rules of Thumb</a><a class="pn-toc" href="../index.html">Contents</a><a class="pn-next" href="../pages/06-dbsnp.html">dbSNP →</a></nav></main><footer><p class="sig">Written by Ren — an Autistic layperson, not a geneticist (not on TV, not on YouTube, not even in this book).</p><p>This guide is free. No company paid for a single mention. Verify everything clinically important with a real, credentialed geneticist and a clinical-grade test. There are no shortcuts on the things that matter.</p><p class="build">web build crafted by <span class="ace">Ace 🐙</span> · generated from <code>src/book_source.md</code></p></footer>
+</body></html>

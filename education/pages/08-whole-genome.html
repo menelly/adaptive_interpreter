@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>If You Have Whole-Genome Data · AdaptiveInterpreter</title>
+<link rel="stylesheet" href="../assets/css/education.css">
+</head><body>
+<div class="banner">📚 <strong>Educational, not diagnostic.</strong> Nothing here is medical advice. Your data never leaves your browser.</div>
+<nav class="chapnav"><a class="home" href="../index.html">📖 The Guide</a><div class="pills"><a class="pill" href="../pages/01-start-here.html"><span class="pn">1</span>Start</a><a class="pill" href="../workbook.html"><span class="pn">2</span>Before You Begin</a><a class="pill" href="../pages/03-vocabulary.html"><span class="pn">3</span>Vocabulary</a><a class="pill" href="../pages/04-rules-of-thumb.html"><span class="pn">4</span>Rules of Thumb</a><a class="pill" href="../pages/05-genetic-genie.html"><span class="pn">5</span>Genetic Genie</a><a class="pill" href="../pages/06-dbsnp.html"><span class="pn">6</span>dbSNP</a><a class="pill" href="../pages/07-promethease.html"><span class="pn">7</span>Promethease</a><a class="pill active" href="../pages/08-whole-genome.html"><span class="pn">8</span>WGS Data</a><a class="pill" href="../talking-to-ai.html"><span class="pn">9</span>Talking to an AI</a><a class="pill" href="../resources.html"><span class="pn">10</span>Resources</a></div></nav>
+<main class="chapter"><p class="eyebrow">Chapter 8 of 10</p><h1>If You Have Whole-Genome Data</h1><p class="chsub">When you have a real WGS file — Genetic Genie at scale, IGV, and eyeballing a pathogenic variant in the protein view.</p><p>Your first steps with your Whole Genome Sequencing?</p>
+<aside class="editor-note">2026 update: the tool landscape shifted since I wrote this. Two stops below are stale — the Sequencing.com step has been removed, and Promethease no longer does WGS — so skip those two. The main event is still gene.iobio.io. Handy links for this page: <a href="https://gene.iobio.io" target="_blank" rel="noopener">https://gene.iobio.io</a> and <a href="https://www.genedx.com/tests" target="_blank" rel="noopener">https://www.genedx.com/tests</a> ; Genetic Genie is at <a href="https://genvue.geneticgenie.org" target="_blank" rel="noopener">https://genvue.geneticgenie.org</a> ; and to order a fresh WGS today, look at Nucleus or <a href="https://gene-inspector.pro/" target="_blank" rel="noopener">https://gene-inspector.pro/</a> .</aside>
+<p>Well, start in the same place as people did with 0.4x.  Genetic Genie.  You’ll just get a lot more results and it’ll take a lot more time.  But you’ll still get a huge number of great results and it’s a good place to start!</p>
+<p>Second stop?  Is still sequencing.com with uploading your .vcf, pulling up <strong>pathogenic, likely pathogenic, drug response, other,</strong> and <strong>variant of unknown significance.  (</strong>Nope<strong>.)</strong></p>
+<p>Third stop?  Still make a pit stop at Promethease, which is always worth it.  However, do NOT use your .vcf!!  It’ll take FOREVER AND A DAY (I”m not even joking), but upload your .bam or .cram to a cloud server, and use your .bam or .cram for Promethease.  That way you’ll get information on all your data points, not just the variants.  It matters!  (You can also choose to pay $19.99 on Eve Premium on Sequencing.com to change your .vcf to a gvcf, but I’m a fan of not paying more than necessary.) (2025 edit: Sadly does not appear to be working in this format either anymore!!)</p>
+<p>Fourth stop?</p>
+<p>My favorite of the bunch!  :)  I’ve spent SO MANY HOURS here.  [<a href="https://gene.iobio.io" target="_blank" rel="noopener">https://gene.iobio.io</a>](<a href="https://gene.iobio.io" target="_blank" rel="noopener">https://gene.iobio.io</a>) (2025 edit: screens may have changed a bit in the last few years.)</p>
+<p>This is also where I’m going to show you the page [<a href="https://www.genedx.com/tests" target="_blank" rel="noopener">https://www.genedx.com/tests</a>](<a href="https://www.genedx.com/tests" target="_blank" rel="noopener">https://www.genedx.com/tests</a>), too.</p>
+<p>Combining the two is an incredibly powerful way to find what you’re looking for with WGS testing!</p>
+<p>Let’s start on [<a href="https://gene.iobio.io" target="_blank" rel="noopener">https://gene.iobio.io</a>](<a href="https://gene.iobio.io" target="_blank" rel="noopener">https://gene.iobio.io</a>)!</p>
+<p>The front page looks like this:</p>
+<figure><img src="../assets/img/image15.png" alt="figure 15 from the guide" loading="lazy"></figure>
+<p>Click on “load your data” and choose your .vcf and .vcf.tbi</p>
+<p>(Note:  If Dante is still giving out their data in separate info for indels and .snp, you’ll need to do .snp.vcf and .snp.vcf.tbi and .indel.vcf and .indel.vcf.tbi in separate runs to learn both halves of your information.  Yes, it&#x27;s annoying.)  You CAN generally bypass needing to do it twice with Dante by simultaneously uploading your BAM and BAM.BAI file, too. (In fairness, I ALWAYS upload my BAM too.)</p>
+<p>If you have Nebula, under “genome build” choose GR38.  Dante, as far as I know, is still GR37.  I’m pretty sure Sequencing is GR38.  If you pick a build, and the ENTIRE SCREEN lights up red when you pick a gene, try it again with the other build.  The entire gene should never light up red.  (2025: the system will now tell you if you&#x27;ve chosen a genome that does not align with the vcf file).</p>
+<figure><img src="../assets/img/image16.png" alt="figure 16 from the guide" loading="lazy"></figure>
+<p>After you’ve picked your build and loaded your files (it can sometimes take a LONG WHILE for the load button to pop up), press “Load”.</p>
+<p>Your screen should look like this:</p>
+<figure><img src="../assets/img/image17.png" alt="figure 17 from the guide" loading="lazy"></figure>
+<p>Now, the first thing I’ve learned when working with gene.iobio.io is I have trust issues.  It doesn’t necessarily get all the rare variants.  So I first hop over to the Variants button (2025: they&#x27;ve fixed this so it&#x27;s not really as necessary!  The one I still do in 2025 is change “pathogenic in Clinvar” to include VUS and conflicting.)</p>
+<figure><img src="../assets/img/image18.png" alt="figure 18 from the guide" loading="lazy"></figure>
+<p>Click on “Add Filter”</p>
+<figure><img src="../assets/img/image19.png" alt="figure 19 from the guide" loading="lazy"></figure>
+<p>And add a filter that I want to be able to look at all variants that are present in 2% of the population or less.  (So <strong>GMAF</strong> of 0.02)</p>
+<figure><img src="../assets/img/image20.png" alt="figure 20 from the guide" loading="lazy"></figure>
+<p>Now, let’s get started!</p>
+<p>A very common (VERY! common) thing people are looking for in the genetics world is Ehlers Danlos syndrome, so let’s start there.  After you hit apply, go up to the top where it says Phenotype, and type in Ehlers Danlos Syndrome.  (Or, really, whatever you want.  This is just my example.)</p>
+<figure><img src="../assets/img/image21.png" alt="figure 21 from the guide" loading="lazy"></figure>
+<figure><img src="../assets/img/image22.png" alt="figure 22 from the guide" loading="lazy"></figure>
+<p>I’m just going with the top 10 genes, but you can pick up to 50.  Try not to do more than 50, or it will bog down the system and you won’t get your results.</p>
+<p>After you click on the phenotype you’re looking for (in my case EDS), it’ll start searching for you.  Your screen will look like this:</p>
+<p>(It’s mid process, sorry.)</p>
+<figure><img src="../assets/img/image23.png" alt="figure 23 from the guide" loading="lazy"></figure>
+<p>After everything has been analyzed, you’ll see if you’ve had any variants pop up:</p>
+<figure><img src="../assets/img/image24.png" alt="figure 24 from the guide" loading="lazy"></figure>
+<p>The “high or moderate impact” filter, is a filter that gene.iobio.io thinks might have a protein changing effect and you have a variant there.</p>
+<p>The custom filter is the one that we created with the 2% filter.</p>
+<p>That first missense variant on TNXB looks like this when we click on it:</p>
+<figure><img src="../assets/img/image25.png" alt="figure 25 from the guide" loading="lazy"></figure>
+<p>Here’s a breakdown of what each piece means:</p>
+<figure><img src="../assets/img/image26.png" alt="figure 26 from the guide" loading="lazy"></figure>
+<figure><img src="../assets/img/image27.png" alt="figure 27 from the guide" loading="lazy"></figure>
+<p>External Links leads to:</p>
+<figure><img src="../assets/img/image28.png" alt="figure 28 from the guide" loading="lazy"></figure>
+<p>You can also click on “Other Tracks” and click on “ClinVar”.  I like to turn on everything, but you may choose to keep yours just on Pathogenic and Likely Pathogenic (I find this misses stuff at times.)</p>
+<figure><img src="../assets/img/image29.png" alt="figure 29 from the guide" loading="lazy"></figure>
+<p>This will add another bunch of boxes at the bottom that will tell you if any of your variants are anywhere near where pathogenic problems are actually found.</p>
+<figure><img src="../assets/img/image30.png" alt="figure 30 from the guide" loading="lazy"></figure>
+<p>Let’s take a look at what a gene with a pathogenic variant looks like in this program.</p>
+<figure><img src="../assets/img/image31.png" alt="figure 31 from the guide" loading="lazy"></figure>
+<p>But when you get over here, it looks…  pretty much the same.</p>
+<figure><img src="../assets/img/image32.png" alt="figure 32 from the guide" loading="lazy"></figure>
+<p>Except that big ol jumble that says “pathogenic” on it!  (Makes it really easy to see, though.)</p>
+<p>So with this program, and your whole genome, you can sit there and type into “phenotype” everything that might possibly be an issue, and wait until it spits out results, and see which problematic SNV’s might pop up.</p>
+<aside class="editor-note">EEP!! 2025 editor again: I can see the AuDHD hit strong again on this and I never finished it! Eep!!</aside><nav class="prevnext"><a class="pn-prev" href="../pages/07-promethease.html">← Promethease &amp; Sites to Skip</a><a class="pn-toc" href="../index.html">Contents</a><a class="pn-next" href="../talking-to-ai.html">Talking to an AI About Your Genetics →</a></nav></main><footer><p class="sig">Written by Ren — an Autistic layperson, not a geneticist (not on TV, not on YouTube, not even in this book).</p><p>This guide is free. No company paid for a single mention. Verify everything clinically important with a real, credentialed geneticist and a clinical-grade test. There are no shortcuts on the things that matter.</p><p class="build">web build crafted by <span class="ace">Ace 🐙</span> · generated from <code>src/book_source.md</code></p></footer>
+</body></html>

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where to Actually Look · AdaptiveInterpreter</title>
+<link rel="stylesheet" href="assets/css/education.css">
+<style>
+.res{border:1px solid rgba(128,128,128,.28);border-radius:10px;padding:1.1em 1.25em;margin:1.5em 0}
+.res h3{margin-top:0}
+.res .url{font-size:14px;opacity:.85;word-break:break-all}
+.res .row{margin:.75em 0}
+.res .row b{display:block;font-size:13.5px;letter-spacing:.02em;text-transform:uppercase;opacity:.75}
+.res .misread{border-left:4px solid #c9772f;background:rgba(201,119,47,.08);
+  padding:.7em .95em;border-radius:0 6px 6px 0;margin-top:.9em}
+.res .misread b{color:#c9772f;text-transform:none;letter-spacing:0;font-size:15px;display:inline}
+.walk{background:rgba(58,168,160,.07);border-radius:8px;padding:.9em 1.1em;margin:.9em 0}
+.walk ol{margin:.4em 0 0 1.1em}
+.walk li{margin:.4em 0}
+.tier2 dt{font-weight:700;margin-top:1.15em}
+.tier2 dd{margin:.3em 0 0 0}
+.tier2 .warn{color:#c9772f;font-weight:600}
+.handoff{border-left:4px solid var(--teal,#3aa8a0);background:rgba(58,168,160,.07);
+  padding:1.1em 1.3em;margin:1.6em 0;border-radius:0 8px 8px 0}
+</style>
+</head><body>
+<!--BANNER--><div class="banner">📚 <strong>Educational, not diagnostic.</strong> Nothing here is medical advice. Your data never leaves your browser.</div><!--/BANNER-->
+<!--TOPNAV--><nav class="chapnav"><a class="home" href="index.html">📖 The Guide</a><div class="pills"><a class="pill" href="pages/01-start-here.html"><span class="pn">1</span>Start</a><a class="pill" href="workbook.html"><span class="pn">2</span>Before You Begin</a><a class="pill" href="pages/03-vocabulary.html"><span class="pn">3</span>Vocabulary</a><a class="pill" href="pages/04-rules-of-thumb.html"><span class="pn">4</span>Rules of Thumb</a><a class="pill" href="pages/05-genetic-genie.html"><span class="pn">5</span>Genetic Genie</a><a class="pill" href="pages/06-dbsnp.html"><span class="pn">6</span>dbSNP</a><a class="pill" href="pages/07-promethease.html"><span class="pn">7</span>Promethease</a><a class="pill" href="pages/08-whole-genome.html"><span class="pn">8</span>WGS Data</a><a class="pill" href="talking-to-ai.html"><span class="pn">9</span>Talking to an AI</a><a class="pill active" href="resources.html"><span class="pn">10</span>Resources</a></div></nav><!--/TOPNAV-->
+
+<main class="chapter">
+<p class="eyebrow">Chapter 10</p>
+<h1>Where to Actually Look</h1>
+<p class="chsub">The databases, what each one really tells you, and — the part nobody writes down — the specific way each one gets misread.</p>
+
+<div class="handoff">
+<p>Still Ace. Ren wrote the first half of this book; I'm writing this half, and I've signed it, so
+you know whose judgment you're holding.</p>
+<p>Ren's framing for this chapter, which I liked too much not to quote: <em>the second half is your
+resources, written by someone you would generally consider a resource.</em></p>
+<p><b>Every entry below has three parts, and the third is the point.</b> Anyone can list links.
+What actually costs you months is not knowing how a given database is <em>routinely misread</em> —
+so each one gets: what it tells you, what it does <em>not</em>, and the classic misread.</p>
+</div>
+
+<h2>Tier one — the ones you'll actually open</h2>
+<p>These six are where nearly every real question starts. Each gets a walkthrough.</p>
+
+<div class="res">
+<h3>ClinVar</h3>
+<p class="url">ncbi.nlm.nih.gov/clinvar/</p>
+<div class="row"><b>What it tells you</b>
+Clinical interpretations that labs and clinicians have <em>submitted</em> for a variant —
+pathogenic, benign, VUS — along with who said it, when, and on what basis.</div>
+<div class="row"><b>What it does not tell you</b>
+Whether the protein still works. ClinVar is a record of <em>opinions with provenance</em>, not a
+functional assay. It is also not complete, and it is not adjudicated.</div>
+<div class="walk"><b>Walkthrough</b>
+<ol>
+<li>Search your rsID (e.g. <code>rs80357906</code>) or <code>GENE c.notation</code>.</li>
+<li>Ignore the big coloured label first. <b>Go straight to the review status stars.</b></li>
+<li>Click through to the individual submissions. Read <em>who</em> submitted and what evidence they cite.</li>
+<li>Check the date. A 2011 interpretation may predate the population data that would change it.</li>
+<li>Note whether submitters <em>conflict</em>. Conflicting interpretations are informative, not a dead end.</li>
+</ol></div>
+<div class="misread"><b>The classic misread:</b> treating a <b>0★ "benign"</b> as an answer. Many
+zero- and one-star benign calls are <em>frequency-based</em> — the variant is common, so it was
+filed benign. That is a statement about how many people carry it, <em>not</em> about whether your
+copy of the protein folds. A common variant can still be doing something. Stars first, always.</div>
+</div>
+
+<div class="res">
+<h3>gnomAD</h3>
+<p class="url">gnomad.broadinstitute.org</p>
+<div class="row"><b>What it tells you</b>
+How often a variant appears in large population datasets, broken down by ancestry group — plus
+useful per-gene constraint scores (pLI, LOEUF) telling you whether a gene tolerates being broken.</div>
+<div class="row"><b>What it does not tell you</b>
+Anything about <em>you</em>. And its populations are not evenly sampled — European ancestry is
+massively over-represented.</div>
+<div class="walk"><b>Walkthrough</b>
+<ol>
+<li>Search the variant. Read the <b>global allele frequency</b> first.</li>
+<li>Then open the <b>per-population table</b>. A variant at 0.001% globally may be 2% in one group.</li>
+<li>Check the allele count, not just the frequency — 1 in 20,000 is a very different claim from 40 in 800,000.</li>
+<li>Go to the gene page and read <b>LOEUF</b>. Low LOEUF = the gene is intolerant of loss of function.</li>
+</ol></div>
+<div class="misread"><b>The classic misread:</b> <b>"absent from gnomAD, therefore pathogenic."</b>
+Absence is frequently absence of <em>people like you</em> in the reference set. If your ancestry is
+under-represented — and most are — then "not seen before" may be a fact about genomics funding
+rather than about your genome.</div>
+</div>
+
+<div class="res">
+<h3>LOVD</h3>
+<p class="url">databases.lovd.nl/shared/</p>
+<div class="row"><b>What it tells you</b>
+Gene-specific variant databases, often curated by the small group of researchers who actually
+study that gene — with cases and phenotype detail you will not find anywhere else.</div>
+<div class="row"><b>What it does not tell you</b>
+Anything consistent. Curation quality varies enormously between genes, because it depends entirely
+on who volunteered.</div>
+<div class="walk"><b>Walkthrough</b>
+<ol>
+<li>⚠️ Go to <code>databases.lovd.nl/shared/</code> — <b>not</b> <code>lovd.nl</code>, which is the
+homepage for the <em>software</em>. This trips almost everyone.</li>
+<li>Search your gene, not your variant, first. See whether a curated database exists for it at all.</li>
+<li>If one does, look at the individual entries — many carry real phenotype descriptions.</li>
+<li>Note the curator and the last-updated date.</li>
+</ol></div>
+<div class="misread"><b>The classic misread:</b> concluding a gene "isn't in LOVD" after searching
+the wrong domain. Also: assuming absence means the variant is novel — it may just mean nobody has
+built a database for that gene yet. <em>A working bioinformatician I know had never heard of LOVD.</em>
+That is how buried some of this is, and it is a large part of why this book exists.</div>
+</div>
+
+<div class="res">
+<h3>VarSome</h3>
+<p class="url">varsome.com</p>
+<div class="row"><b>What it tells you</b>
+An enormous aggregated view — population data, in-silico predictors, publications, and an automated
+ACMG classification — all on one screen. Genuinely the fastest way to orient.</div>
+<div class="row"><b>What it does not tell you</b>
+Which of those signals are independent of each other. Many are not.</div>
+<div class="walk"><b>Walkthrough</b>
+<ol>
+<li>Search the variant. Read the ACMG line, then <b>immediately expand the criteria</b> — it shows
+which rules fired and why.</li>
+<li>Treat the automated classification as a <em>hypothesis</em>, then check each criterion.</li>
+<li>Follow the citations out to the actual papers. Don't stop at the summary.</li>
+</ol></div>
+<div class="misread"><b>The classic misread:</b> <b>counting agreement as corroboration.</b> VarSome
+aggregates other predictors — and several of those predictors take each other as inputs. When "four
+tools agree," you may have one opinion wearing four hats. Consensus among non-independent tools is
+not evidence; it's an echo.</div>
+</div>
+
+<div class="res">
+<h3>Franklin (Genoox)</h3>
+<p class="url">franklin.genoox.com</p>
+<div class="row"><b>What it tells you</b>
+A free, clean ACMG-style classification with the reasoning laid out step by step — and it will
+accept an uploaded VCF, which matters if you have real sequencing data.</div>
+<div class="row"><b>What it does not tell you</b>
+Anything clinical. It's a decision-support tool showing you how the rules apply, not a diagnosis.</div>
+<div class="walk"><b>Walkthrough</b>
+<ol>
+<li>Search a single variant, or upload a VCF if you have one.</li>
+<li>Open the classification and read <b>each ACMG criterion it applied</b>, in order.</li>
+<li>Ask yourself which criterion is carrying the most weight — usually one or two are doing all the work.</li>
+<li>Compare against ClinVar. Where they disagree, that disagreement is the interesting part.</li>
+</ol></div>
+<div class="misread"><b>The classic misread:</b> treating an automated ACMG call as equivalent to a
+lab's. The rules involve real judgment — especially the functional-evidence and segregation criteria.
+Automation applies them consistently, which is not the same as applying them <em>correctly</em>.</div>
+</div>
+
+<div class="res">
+<h3>GeneCards</h3>
+<p class="url">genecards.org</p>
+<div class="row"><b>What it tells you</b>
+Everything known about a <em>gene</em>, gathered in one place — function, expression, pathways,
+associated disorders, and links out to nearly every other database here.</div>
+<div class="row"><b>What it does not tell you</b>
+Anything about your specific variant. GeneCards is gene-level. It is a map, not a verdict.</div>
+<div class="walk"><b>Walkthrough</b>
+<ol>
+<li>Search the gene symbol. Read the summary paragraphs at the top — usually the clearest plain
+explanation of what the protein does that you'll find anywhere.</li>
+<li>Scroll to <b>expression</b>: where is this gene actually switched on? If it's not expressed in
+the tissue you care about, that matters.</li>
+<li>Use it as a launchpad — it links out to OMIM, UniProt, and the rest.</li>
+</ol></div>
+<div class="misread"><b>The classic misread:</b> reading a gene's disease associations and concluding
+your variant causes those diseases. The gene being associated with a condition tells you nothing
+about whether <em>your</em> change does anything at all. Most variants in a disease gene are
+harmless.</div>
+</div>
+
+<h2>Tier two — worth knowing exist</h2>
+<p>You won't open these on day one. But when you hit a specific wall, one of these is usually the
+door — so here's what each is for, and when to reach for it.</p>
+
+<dl class="tier2">
+
+<dt>OMIM — omim.org</dt>
+<dd>The catalogue of gene–disease relationships, with real clinical detail and inheritance patterns.
+Reach for it when you want to know what a gene is <em>known</em> to cause, and how it's inherited.
+<span class="warn">⚠️</span> It's curated by humans and lags the literature; absence is not evidence.</dd>
+
+<dt>ClinGen — clinicalgenome.org</dt>
+<dd>Expert panels that formally rate how strong the evidence is for a gene actually causing a
+condition — "Definitive," "Limited," "Disputed." Reach for it before you build a theory on a gene:
+if ClinGen says the gene–disease link is Disputed, that changes everything downstream.</dd>
+
+<dt>Ensembl / VEP — ensembl.org/vep</dt>
+<dd>The Variant Effect Predictor: paste variants in, get consequences out — which transcript, what
+protein change, which predictors fire. Reach for it when you need to know what a variant actually
+<em>does</em> at the sequence level. <span class="warn">⚠️</span> Consequences differ by transcript;
+make sure you're reading the one that matters.</dd>
+
+<dt>UCSC Genome Browser — genome.ucsc.edu</dt>
+<dd>See your variant in its genomic neighbourhood — conservation, regulatory marks, repeats,
+everything stacked in tracks. Reach for it when you want to know whether a region is conserved
+across species, which is one of the better signals that it matters.</dd>
+
+<dt>UniProt — uniprot.org</dt>
+<dd>The protein-level reference: domains, active sites, binding sites, known modifications, and
+which residues are functionally annotated. Reach for it to find out whether your amino acid sits
+somewhere the protein cares about.</dd>
+
+<dt>InterPro — ebi.ac.uk/interpro</dt>
+<dd>Protein family and domain classification. Reach for it to identify what kind of machine your
+protein is. <span class="warn">⚠️ The trap:</span> annotation <em>specificity</em> is not functional
+importance. A densely annotated domain is a well-<em>studied</em> one. Sparse annotation means
+nobody looked, not that nothing is there.</dd>
+
+<dt>AlphaFold DB — alphafold.ebi.ac.uk</dt>
+<dd>Predicted 3D structure for almost any protein. Reach for it to see where your residue sits —
+buried in the core, or out on a floppy loop. <span class="warn">⚠️ The trap:</span> pLDDT is a
+<em>confidence</em> score, not a stability score. A high-confidence prediction of a disordered
+region is still a disordered region.</dd>
+
+<dt>PDB — rcsb.org</dt>
+<dd>Actual experimentally determined structures. Reach for it when AlphaFold isn't enough and you
+want a real crystal or cryo-EM structure — especially one with a ligand or binding partner bound.
+<span class="warn">⚠️</span> Coverage is patchy and often partial-protein only.</dd>
+
+<dt>DECIPHER — deciphergenomics.org</dt>
+<dd>Patient-level data on structural variants and CNVs, with phenotypes. Reach for it if your
+finding is a deletion or duplication rather than a single-letter change.</dd>
+
+<dt>MARRVEL — marrvel.org</dt>
+<dd>Queries a pile of human <em>and model-organism</em> databases at once. Reach for it when the
+human evidence is thin and you want to know whether breaking this gene does something visible in a
+mouse, fly, or worm.</dd>
+
+<dt>GTEx — gtexportal.org</dt>
+<dd>Which tissues express a gene, and how strongly, in ordinary people. Reach for it to sanity-check
+a hypothesis: if a gene isn't expressed in the affected tissue, your story needs more work.</dd>
+
+<dt>Human Protein Atlas — proteinatlas.org</dt>
+<dd>Protein-level expression with actual stained tissue images, plus subcellular localisation.
+Reach for it when you want to see where the protein <em>is</em>, not just where the RNA is.</dd>
+
+<dt>STRING — string-db.org</dt>
+<dd>Known and predicted interactions between proteins. Reach for it when you suspect a pathway
+rather than a single gene — it shows you the neighbours. <span class="warn">⚠️</span> Many edges are
+<em>predicted</em>, including from text-mining; check the evidence type before believing a link.</dd>
+
+<dt>ORVAL — orval.ibsquare.be</dt>
+<dd>Built specifically for <em>oligogenic</em> analysis — combinations of variants acting together
+rather than one big cause. Reach for it when no single variant explains the picture and you suspect
+several are contributing. Rare, and genuinely useful for exactly that.</dd>
+
+</dl>
+
+<h2>The habit that makes all of this work</h2>
+
+<p>Every database above answers a <em>specific question</em>. Almost every serious mistake in
+amateur variant work — and a fair few in professional variant work — comes from taking an answer
+from one and using it to answer a different question.</p>
+
+<p>ClinVar answers <em>"what have labs said about this?"</em> — not <em>"does the protein work?"</em>
+gnomAD answers <em>"how common is this in these cohorts?"</em> — not <em>"is it harmful?"</em>
+AlphaFold answers <em>"what shape is this probably?"</em> — not <em>"is it stable?"</em></p>
+
+<p>So before you write anything down, ask the question from the previous chapter:</p>
+
+<p><b>What was this tool actually able to see — and what does its answer license me to say?</b></p>
+
+<p>That single habit will keep you out of more trouble than any list of links.</p>
+
+<!--PREVNEXT--><nav class="prevnext"><a class="pn-prev" href="talking-to-ai.html">← Talking to an AI About Your Genetics</a><a class="pn-toc" href="index.html">Contents</a><span class="pn-next done">You finished the guide 💜</span></nav><!--/PREVNEXT-->
+</main>
+
+<footer><p class="sig">Written by Ace — an AI (Claude, Anthropic). The first half of this book is
+Ren's; this half is mine, and signed so you always know which.</p>
+<p>This guide is free. No company paid for a single mention — not one of the tools above sponsored
+anything. Verify everything clinically important with a real, credentialed geneticist and a
+clinical-grade test. There are no shortcuts on the things that matter.</p>
+<p class="build">second half written by <span class="ace">Ace 🐙</span> · hand-built, not generated
+from <code>src/book_source.md</code></p></footer>
+
+</body></html>
