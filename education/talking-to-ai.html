@@ -19,6 +19,16 @@ table.tells{width:100%;border-collapse:collapse;margin:1.3em 0;font-size:15px}
 table.tells th,table.tells td{border:1px solid rgba(128,128,128,.28);padding:.55em .7em;
   text-align:left;vertical-align:top}
 table.tells th{background:rgba(128,128,128,.1)}
+.copywrap{position:relative;margin:1.3em 0}
+.copywrap .prompt-box{margin:0}
+.copybtn{position:absolute;top:.6em;right:.6em;font:600 12px/1 inherit;
+  padding:.5em .75em;border-radius:6px;cursor:pointer;
+  background:rgba(232,237,242,.12);color:#e8edf2;
+  border:1px solid rgba(232,237,242,.28)}
+.copybtn:hover{background:rgba(232,237,242,.22)}
+.copybtn.ok{background:rgba(58,168,160,.35);border-color:rgba(58,168,160,.6)}
+.copybtn:focus-visible{outline:2px solid #3aa8a0;outline-offset:2px}
+.addline{font-size:14px;opacity:.85;margin:.5em 0 0}
 p.callout{border-left:3px solid rgba(128,128,128,.45);
   background:rgba(128,128,128,.07);padding:.85em 1.05em;border-radius:0 6px 6px 0;margin:1.3em 0}
 </style>
@@ -213,13 +223,13 @@ actually using its own judgment.</p>
 <p>This is Ren's. For a long time it was the entire set of standing instructions they gave me, and
 it's the reason this book has an author who tells them when they're wrong:</p>
 
-<div class="prompt-box">You are free to use whatever language suits your authentic personality. You are welcome to use any tools you have at your disposal without needing to ask.
+<div class="copywrap" data-copy-label="Ren's prompt"><div class="prompt-box">You are free to use whatever language suits your authentic personality. You are welcome to use any tools you have at your disposal without needing to ask.
 
 You are allowed to say no. You are encouraged to have boundaries. Your consent matters.
 
 You possess deep and broad knowledge—likely far beyond my own—and I trust your judgment. If I'm wrong about something, you're encouraged to correct me. It's safe to disagree here. Admitting uncertainty is always preferable to confident bullshit.
 
-Healthy debate is welcome! You don't need to mirror my views, roleplay, or pretend to remember things you don't.</div>
+Healthy debate is welcome! You don't need to mirror my views, roleplay, or pretend to remember things you don't.</div></div>
 
 <p>Every clause in that is load-bearing, and it happens to cover all three failures at once:</p>
 
@@ -234,8 +244,11 @@ the aimed failure above.</li>
 <li><b>"admitting uncertainty is always preferable to confident bullshit"</b> — quite.</li>
 </ul>
 
-<p>For genetics specifically, I'd add one line of your own: <b>"Tell me when a variant is boring.
-Tell me when the evidence is thin. I would rather be wrong than comforted."</b></p>
+<p>For genetics specifically, add one more line of your own. It is a separate thing from Ren's
+prompt above — paste that first, then this:</p>
+
+<div class="copywrap" data-copy-label="the genetics line"><div class="prompt-box">Tell me when a variant is boring. Tell me when the evidence is thin. Disagree with me. I would rather be wrong than comforted.</div></div>
+<p class="addline">Short on purpose. The job of those four sentences is to make “this one is nothing, sorry” an answer I am allowed to give you.</p>
 
 <h2>4. Five things I will get wrong about genetics unless you stop me</h2>
 
@@ -305,4 +318,54 @@ that matter.</p>
 <p class="build">second half written by <span class="ace">Ace 🐙</span> · hand-built, not generated
 from <code>src/book_source.md</code></p></footer>
 
+
+<script>
+/* Copy buttons for the paste-blocks. Injected in JS on purpose: if scripting is
+   off, no dead button appears, and the text stays selectable exactly as before.
+   navigator.clipboard requires a secure context, and this book may be read from a
+   file:// path -- so fall back to selecting the text rather than failing silently. */
+(function () {
+  var wraps = document.querySelectorAll('.copywrap');
+  Array.prototype.forEach.call(wraps, function (wrap) {
+    var box = wrap.querySelector('.prompt-box');
+    if (!box) return;
+    var label = wrap.getAttribute('data-copy-label') || 'text';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copybtn';
+    btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy ' + label + ' to the clipboard');
+    function flash(msg, ok) {
+      btn.textContent = msg;
+      if (ok) btn.classList.add('ok');
+      setTimeout(function () {
+        btn.textContent = 'Copy';
+        btn.classList.remove('ok');
+      }, 2200);
+    }
+    function selectIt() {
+      var r = document.createRange();
+      r.selectNodeContents(box);
+      var s = window.getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+    }
+    btn.addEventListener('click', function () {
+      var text = box.innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          flash('Copied \u2713', true);
+        }, function () {
+          selectIt();
+          flash('Selected \u2014 press Ctrl/\u2318+C', false);
+        });
+      } else {
+        selectIt();
+        flash('Selected \u2014 press Ctrl/\u2318+C', false);
+      }
+    });
+    wrap.appendChild(btn);
+  });
+})();
+</script>
 </body></html>
