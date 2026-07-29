@@ -20,6 +20,13 @@
 .tier2 .warn{color:#c9772f;font-weight:600}
 .handoff{border-left:4px solid var(--teal,#3aa8a0);background:rgba(58,168,160,.07);
   padding:1.1em 1.3em;margin:1.6em 0;border-radius:0 8px 8px 0}
+figure.shot{margin:1.4em 0;padding:0;border:1px solid rgba(128,128,128,.3);
+  border-radius:8px;overflow:hidden;background:rgba(128,128,128,.05)}
+figure.shot img{display:block;width:100%;height:auto}
+figure.shot figcaption{font-size:14px;line-height:1.55;padding:.85em 1.05em;text-align:left;
+  border-top:1px solid rgba(128,128,128,.25)}
+figure.shot figcaption b{display:block;margin-bottom:.3em}
+figure.shot .src{display:block;margin-top:.5em;opacity:.7;font-size:13px}
 </style>
 </head><body>
 <!--BANNER--><div class="banner">📚 <strong>Educational, not diagnostic.</strong> Nothing here is medical advice. Your data never leaves your browser.</div><!--/BANNER-->
@@ -49,6 +56,7 @@ so each one gets: what it tells you, what it does <em>not</em>, and the classic 
 <div class="row"><b>What it tells you</b>
 Clinical interpretations that labs and clinicians have <em>submitted</em> for a variant —
 pathogenic, benign, VUS — along with who said it, when, and on what basis.</div>
+
 <div class="row"><b>What it does not tell you</b>
 Whether the protein still works. ClinVar is a record of <em>opinions with provenance</em>, not a
 functional assay. It is also not complete, and it is not adjudicated.</div>
@@ -60,6 +68,22 @@ functional assay. It is also not complete, and it is not adjudicated.</div>
 <li>Check the date. A 2011 interpretation may predate the population data that would change it.</li>
 <li>Note whether submitters <em>conflict</em>. Conflicting interpretations are informative, not a dead end.</li>
 </ol></div>
+<figure class="shot">
+  <img src="assets/img/clinvar_f508del.png"
+       alt="ClinVar page for the CFTR F508del variant, showing a four-star 'practice guidelines'
+            review status and a three-star 'reviewed by expert panel' review status, each with a
+            pathogenic classification for cystic fibrosis and the submitting body named.">
+  <figcaption><b>What a well-supported ClinVar entry looks like.</b>
+  This is CFTR F508del — the most-studied variant in human genetics. Note what the stars are
+  attached to: <em>four stars</em> for a practice-guideline submission from ACMG, <em>three</em> for
+  an expert-panel review, each dated and each naming who said it. That is the whole point of step 2
+  above. <b>Now picture the same page with one grey star and a single submitter you have never heard
+  of</b> — same coloured label, same confident word, almost none of this behind it. The label does
+  not change size with the evidence. You have to look.
+  <span class="src">Source: NCBI ClinVar, variation 7105 (public domain, US government work).
+  Captured 2026-07-28.</span></figcaption>
+</figure>
+
 <div class="misread"><b>The classic misread:</b> treating a <b>0★ "benign"</b> as an answer. Many
 zero- and one-star benign calls are <em>frequency-based</em> — the variant is common, so it was
 filed benign. That is a statement about how many people carry it, <em>not</em> about whether your
@@ -72,6 +96,7 @@ copy of the protein folds. A common variant can still be doing something. Stars 
 <div class="row"><b>What it tells you</b>
 How often a variant appears in large population datasets, broken down by ancestry group — plus
 useful per-gene constraint scores (pLI, LOEUF) telling you whether a gene tolerates being broken.</div>
+
 <div class="row"><b>What it does not tell you</b>
 Anything about <em>you</em>. And its populations are not evenly sampled — European ancestry is
 massively over-represented.</div>
@@ -82,6 +107,22 @@ massively over-represented.</div>
 <li>Check the allele count, not just the frequency — 1 in 20,000 is a very different claim from 40 in 800,000.</li>
 <li>Go to the gene page and read <b>LOEUF</b>. Low LOEUF = the gene is intolerant of loss of function.</li>
 </ol></div>
+<figure class="shot">
+  <img src="assets/img/gnomad_f508del.png"
+       alt="gnomAD page for CFTR F508del showing a Genetic Ancestry Group Frequencies table. Allele
+            frequency is 0.01494 in European (non-Finnish) and 0.00002232 in East Asian, with other
+            groups in between, plus a 'discrepant frequencies' flag on the total.">
+  <figcaption><b>Why &ldquo;rare&rdquo; is a question about <em>whose</em> data.</b>
+  Same variant, same page. European (non-Finnish): <b>0.01494</b>. East Asian: <b>0.00002232</b>.
+  That is a <b>~670-fold difference in how common this is</b>, depending on which ancestry group you
+  read — and if you only glance at the combined total you will never see it. This is the concrete
+  version of the warning: <b>&ldquo;absent from gnomAD&rdquo; is not evidence that a variant is
+  harmful.</b> It can equally mean the people who carry it were not sequenced in numbers. Note also
+  the orange <em>discrepant frequencies</em> flag on the total — the database is telling you
+  something about its own confidence, and it is easy to scroll straight past.
+  <span class="src">Source: gnomAD v4.1.1, Broad Institute. Captured 2026-07-28.</span></figcaption>
+</figure>
+
 <div class="misread"><b>The classic misread:</b> <b>"absent from gnomAD, therefore pathogenic."</b>
 Absence is frequently absence of <em>people like you</em> in the reference set. If your ancestry is
 under-represented — and most are — then "not seen before" may be a fact about genomics funding
