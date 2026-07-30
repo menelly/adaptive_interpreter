@@ -68,6 +68,18 @@ HANDBUILT = {
     "resources": "resources.html",
 }
 
+# Hand-built pages may DELIBERATELY decline a shared block. Declare it here.
+#
+# ⚠️ THIS REGISTRY EXISTS SO AN INTENTIONAL OMISSION CANNOT LOOK LIKE A TYPO.
+# workbook.html carries its own banner on purpose -- "This worksheet stays in your browser.
+# Nothing is uploaded. We never see it." -- because it is the one page where the reader types
+# their actual genetic data, and that specific reassurance is load-bearing in a way the generic
+# "Educational, not diagnostic" line is not. Wrapping it in <!--BANNER--> markers would let this
+# build OVERWRITE it with the weaker text. Do not "fix" that. It is correct, and now it says so.
+HANDBUILT_OPTOUT = {
+    WB_SLUG: {"BANNER"},
+}
+
 def chapter_href(n, root):
     """href for 1-based chapter number n, relative to `root` (\"\" for site-root pages, \"../\" for pages/)."""
     slug = CHAPTERS[n-1][0]
@@ -318,21 +330,55 @@ footer .ace{color:var(--teal);font-weight:600}
 """
 
 def inject_worksheet_nav():
-    """Inject shared banner/top-nav/prev-next into every HAND-BUILT page (idempotent, between markers)."""
+    """Inject shared banner/top-nav/prev-next into every HAND-BUILT page (idempotent).
+
+    Reports per-marker what it actually did. A re.sub that matches nothing returns the string
+    UNCHANGED, so the previous version printed "nav injected" over a silent no-op: workbook.html
+    has no BANNER markers and was reported as fully injected while getting 2 of 3 blocks.
+
+    That was harmless only by luck (see HANDBUILT_OPTOUT). One typo'd marker on a new page and
+    the build would cheerfully ship a chapter with no navigation. So: count the substitutions,
+    and make an intentional omission DECLARE itself instead of looking identical to a mistake.
+    """
+    missing = []
     for slug, fname in HANDBUILT.items():
         f = HERE / fname
         if not f.exists():
-            print(f"  ! {fname} not found -- skipping nav injection"); continue
-        n = next(i for i, c in enumerate(CHAPTERS, 1) if c[0] == slug)
+            print(f"  ! {fname} not found -- skipping nav injection")
+            missing.append(f"{fname}: FILE NOT FOUND")
+            continue
+        num = next(i for i, c in enumerate(CHAPTERS, 1) if c[0] == slug)
         t = f.read_text(encoding="utf-8")
-        t = re.sub(r"<!--BANNER-->.*?<!--/BANNER-->",
-                   lambda m: f"<!--BANNER-->{banner()}<!--/BANNER-->", t, flags=re.S)
-        t = re.sub(r"<!--TOPNAV-->.*?<!--/TOPNAV-->",
-                   lambda m: f"<!--TOPNAV-->{topnav('', slug)}<!--/TOPNAV-->", t, flags=re.S)
-        t = re.sub(r"<!--PREVNEXT-->.*?<!--/PREVNEXT-->",
-                   lambda m: f"<!--PREVNEXT-->{prevnext(n, '')}<!--/PREVNEXT-->", t, flags=re.S)
+        optout = HANDBUILT_OPTOUT.get(slug, set())
+        did, skipped = [], []
+        for name, repl in (("BANNER", banner()),
+                           ("TOPNAV", topnav("", slug)),
+                           ("PREVNEXT", prevnext(num, ""))):
+            # lambda (not a replacement string) so backslashes/group refs in the HTML are
+            # never interpreted by re; default args bind the loop vars per iteration.
+            t, k = re.subn(rf"<!--{name}-->.*?<!--/{name}-->",
+                           lambda m, _n=name, _r=repl: f"<!--{_n}-->{_r}<!--/{_n}-->",
+                           t, flags=re.S)
+            if k:
+                did.append(name)
+            elif name in optout:
+                skipped.append(name)
+            else:
+                missing.append(f"{fname}: <!--{name}--> marker MISSING -- nav NOT injected")
         f.write_text(t, encoding="utf-8")
-        print(f"  {fname}: nav injected (chapter {n})")
+        note = f"  {fname}: chapter {num}, injected {'+'.join(did) or 'NOTHING'}"
+        if skipped:
+            note += f"  (opted out by design: {'+'.join(skipped)})"
+        print(note)
+
+    if missing:
+        print("\n  !! NAV INJECTION INCOMPLETE:")
+        for m in missing:
+            print(f"     - {m}")
+        print("     Either add the markers, or declare the omission in HANDBUILT_OPTOUT.")
+        return False
+    return True
+
 
 def main():
     PAGES.mkdir(exist_ok=True)
