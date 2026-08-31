@@ -1,0 +1,36 @@
+# AdaptiveInterpreter 2.0 — mechanism-keyed truth set (spec §9).
+# Keyed to MECHANISM, not pathogenicity. The point is right-FOR-RIGHT-REASONS:
+# expected_dominance/functional are what the architecture MUST produce, and *why*.
+# The engine must reach these from FEATURE-CLASS rules, never gene special-cases (§14.4).
+
+dn_truth:        # obligate multimer + incorporation + poisoning -> must call DN
+  - {gene: COL1A1, hgvs_p: "p.Gly?Ser", functional: loss, dominance: dominant_negative, architecture: "collagen triple helix (n=3, p^3=0.125)", evidence: mechanistically_validated}
+  - {gene: TP53,   hgvs_p: "p.Arg175His", functional: loss, dominance: dominant_negative, architecture: "homotetramer DNA-binding; mutant poisons tetramer", evidence: mechanistically_validated}
+  - {gene: GJB2,   hgvs_p: "p.Cys?",      functional: loss, dominance: dominant_negative, architecture: "connexin hexamer pore", evidence: architecture_validated}
+
+lof_recessive_truth:   # monomeric-acting soluble enzyme, high reserve -> LOF, recessive, NEVER DN (the v1 bug regression)
+  - {gene: HEXA,  hgvs_p: "p.Arg393Pro", functional: loss, dominance: recessive, architecture: "soluble hydrolase, flat transfer", evidence: architecture_validated, must_not: dominant_negative}
+  - {gene: GAA,   hgvs_p: "p.?",         functional: loss, dominance: recessive, architecture: "lysosomal hydrolase", evidence: architecture_validated, must_not: dominant_negative}
+  - {gene: ATP7B, hgvs_p: "p.His1069Gln", functional: loss, dominance: recessive, architecture: "monomeric transporter", evidence: architecture_validated, must_not: dominant_negative}
+
+gof_truth:       # autoinhibition loss / switch-locked-on -> GOF
+  - {gene: BRAF, hgvs_p: "p.Val600Glu", functional: gain, dominance: gain_driven, architecture: "kinase switch locked active", evidence: mechanistically_validated}
+  - {gene: KRAS, hgvs_p: "p.Gly12Asp",  functional: gain, dominance: gain_driven, architecture: "GTPase locked-GTP", evidence: mechanistically_validated}
+
+dominant_lof_hi:  # steep transfer (rate-limiting brake) -> dominant via HAPLOINSUFFICIENCY, NOT DN
+  - {gene: PTEN, hgvs_p: "p.?", functional: loss, dominance: dominant_haploinsufficiency, architecture: "negative regulator / brake, steep transfer", evidence: architecture_validated, must_not: dominant_negative}
+  - {gene: NF1,  hgvs_p: "p.?", functional: loss, dominance: dominant_haploinsufficiency, architecture: "GAP brake, dosage-sensitive", evidence: architecture_validated, must_not: dominant_negative}
+
+manifesting_carrier:   # het of a SEVERE allele lands near/below a HIGH-DEMAND tissue threshold (continuous)
+  - {gene: FKRP, hgvs_p: "p.Leu276Ile", functional: loss, dominance: recessive, architecture: "glycosyltransferase; muscle high-demand thin reserve", evidence: principled_prediction, note: "severe het may cross muscle threshold"}
+
+compound_het:    # two trans partial alleles, each 'VUS-ish', jointly below tolerance (anti-3-VUS-benign)
+  - {gene: PYGL, genotype: "[del intron1 reg] / [missense REVEL0.99]", functional: loss, dominance: recessive, architecture: "trans partial+partial below threshold", evidence: principled_prediction, note: "Ren's real GSD-VI case"}
+
+benign_exit:     # conservative surface variant -> no_detected_perturbation (NOT 'benign')
+  - {gene: ANY, hgvs_p: "p.?surface-conservative", expected_status: no_detected_perturbation, note: "must not manufacture damage; must not say the word benign"}
+
+splice_set:
+  - {gene: ANY, event: "canonical donor loss", product: nmd_null, functional: loss}
+  - {gene: ANY, event: "leaky", product: reduced_normal_fraction, functional: loss_graded}
+  - {gene: ANY, event: "in-frame exon skip that incorporates", product: inframe_skip, functional: loss, dominance: dominant_negative, note: "in-frame skip can POISON"}

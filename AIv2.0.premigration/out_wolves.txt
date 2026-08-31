@@ -1,0 +1,51 @@
+loading BMPR2 (Q13873) structure AF-Q13873-F1-model_v4.pdb.gz ...
+  1038 residues; calibrating burial done
+  ...200 scored
+  ...400 scored
+  ...600 scored
+
+=== BMPR2: 703 scored | 107 unparseable | 0 numbering-guard-halts ===
+
+clinical_sig          loss_corpse    altered_function          unresolvedno_detected_perturbation      n
+--------------------------------------------------------------------------------------------------------
+pathogenic                     26                  36                   6                  15     83
+benign                          0                  26                   3                  17     46
+vus                            47                 269                  23                 175    514
+other                           6                  31                   2                  21     60
+
+  (loss_corpse + altered_function = 'flagged'; no_detected_perturbation = 'cleared')
+loading ATP7A (Q04656) structure AF-Q04656-F1-model_v4.pdb.gz ...
+  1500 residues; calibrating burial done
+  ...200 scored
+  ...400 scored
+
+=== ATP7A: 580 scored | 0 unparseable | 0 numbering-guard-halts ===
+
+clinical_sig          loss_corpse    altered_function          unresolvedno_detected_perturbation      n
+--------------------------------------------------------------------------------------------------------
+pathogenic                      7                  13                   3                  12     35
+benign                          4                  97                  12                  95    208
+vus                            27                 149                  32                 129    337
+
+  (loss_corpse + altered_function = 'flagged'; no_detected_perturbation = 'cleared')
+loading MYO7A (Q13402) structure AF-Q13402-F1-model_v4.pdb.gz ...
+  2215 residues; calibrating burial done
+  ...200 scored
+  ...400 scored
+  ...600 scored
+  ...800 scored
+  ...1000 scored
+  ...1200 scored
+  ...1400 scored
+  ...1600 scored
+
+=== MYO7A: 1606 scored | 223 unparseable | 0 numbering-guard-halts ===
+
+clinical_sig          loss_corpse    altered_function          unresolvedno_detected_perturbation      n
+--------------------------------------------------------------------------------------------------------
+pathogenic                     56                  49                  22                  44    171
+benign                          1                  15                   2                  19     37
+vus                            78                 565                  84                 496   1223
+other                          17                  89                   6                  63    175
+
+  (loss_corpse + altered_function = 'flagged'; no_detected_perturbation = 'cleared')
