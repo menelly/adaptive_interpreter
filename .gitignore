@@ -173,3 +173,18 @@ inputs_missense_only_PREFILTER_BACKUP/
 
 # Runtime write-through cache (populates on use)
 gnomad_frequency_cache.json
+
+# Frozen pre-migration backup of the v2 tree (CHA-476, ignored 2026-09-13).
+# AIv2.0 moved to its own repo on the share (D:\Ace\AIv2.0 = /mnt/win-d/Ace/AIv2.0)
+# on 2026-06-26; this directory is the snapshot taken before that move, kept on
+# purpose until somebody says we are confident.
+#
+# ⚠️ IT IS IGNORED RATHER THAN COMMITTED FOR ONE REASON: it was UNTRACKED, which
+# meant `git clean -fd` would have deleted all 31 files of it with no warning worth
+# noticing -- along with AIv2.0__BUILD-PHASE_LOCATION.md, the note that explains why
+# any of this is here. Verified by dry run on 2026-09-13: `git clean -nd` listed 13
+# AIv2.0.premigration entries plus the note. Ignoring it makes a plain `clean` skip
+# it, without committing a superseded tree into the repo external reviewers read.
+#
+# `git clean -fdx` WILL still destroy it. That is what -x means. Don't.
+AIv2.0.premigration/
