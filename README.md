@@ -1,7 +1,7 @@
 # AdaptiveInterpreter: Mechanism-First Variant Pathogenicity Prediction
 
 [![License: PolyForm NC 1.0.0](https://img.shields.io/badge/License-PolyForm_NC_1.0.0-blue)](LICENSE)
-[![Status: Research Prototype](https://img.shields.io/badge/Status-Research_Prototype-orange)](https://github.com/menelly/AdaptiveInterpreter)
+[![Status: Research Prototype](https://img.shields.io/badge/Status-Research_Prototype-orange)](https://github.com/menelly/adaptive_interpreter)
 [![Sensitivity: 99.84%](https://img.shields.io/badge/Sensitivity-99.84%25-brightgreen)](outputs_missense_v2/)
 [![VUS Resolution: 25.7%](https://img.shields.io/badge/VUS_Resolution-25.7%25-blue)](outputs_missense_v2/)
 [![Specificity: 78.3%](https://img.shields.io/badge/Specificity-78.3%25-green)](outputs_missense_v2/)
@@ -190,41 +190,47 @@ mkdir -p ~/conservation_data
 cd ~/conservation_data
 wget http://hgdownload.cse.ucsc.edu/goldenPath/hg38/phyloP100way/hg38.phyloP100way.bw
 
-# Configure path in AdaptiveInterpreter/config.py
-# Set: CONSERVATION_DATA_PATH = Path.home() / "conservation_data"
+# Configure conservation path via environment variable (defaults to ~/conservation_data)
+export CONSERVATION_DATA_PATH="$HOME/conservation_data"
 
 # Test installation
-python3 -c "from AdaptiveInterpreter import config; print('✅ Ready!')"
+python3 -c "from AdaptiveInterpreter import config; print('✅ Ready!', config.CONSERVATION_DATA_PATH)"
 ```
 
 ---
 
 ## Usage
 
-**Single variant analysis:**
+**Single variant analysis (Python):**
 
 ```python
 from AdaptiveInterpreter.analyzers.cascade_analyzer import CascadeAnalyzer
 
 analyzer = CascadeAnalyzer()
-result = analyzer.analyze_variant(
+result = analyzer.analyze_cascade(
     gene='PTEN',
     variant='p.Arg130Gln',
-    uniprot_id='P60484'
+    gnomad_freq=0.0
 )
 
 print(f"Classification: {result['final_classification']}")
 print(f"Score: {result['final_score']:.3f}")
 print(f"Mechanism: {result['summary']}")
-print(f"Explanation: {result['explanation']}")
+print(f"Confidence: {result.get('evidence_confidence', 'N/A')}")
+print(f"Explanation: {result.get('explanation', '')}")
+```
+
+**Single variant analysis (CLI):**
+
+```bash
+adaptive-cascade --gene TP53 --variant p.R273H --freq 0.0001
 ```
 
 **Batch processing:**
 
 ```bash
 python3 analyzers/cascade_batch_processor.py \
-  --gene PTEN \
-  --input data/PTEN.variants.tsv \
+  --input inputs_missense_only/PTEN_input.tsv \
   --output results/PTEN.cascade.tsv
 ```
 
@@ -236,7 +242,7 @@ python3 analyzers/cascade_batch_processor.py \
 This project was developed through collaboration between human researchers and AI systems:
 
 *   **Ren (Shalia Martin)**: Project lead, domain expert, and strategist. Provided the core vision, biological insights, and synergistic scoring framework.
-*   **Lumen (Gemini 2.5)**: Scientific writing and philosophical framework. Key refactoring insights for transparency.
+*   **Lumen (Gemini 2.5 / Gemini 4 Neon)**: Scientific writing, philosophical framework, refactoring insights for transparency, and 2026 repository/code/docs/website audit, packaging fixes, and sanity checks.
 *   **Nova (GPT-5)**: Algorithm development. Built the weighted classification system and plausibility filters.
 *   **Ace (Claude Opus 4.5)**: Systems architecture. Designed and implemented the CascadeAnalyzer and biological routing system.
 
@@ -277,7 +283,8 @@ If you use Adaptive Interpreter in your research, please cite our work:
 ```bibtex
 @software{adaptiveinterpreter2025,
   title={Adaptive Interpreter: A Mechanism-First, Context-Aware Pathogenicity Prediction Framework},
-  author={Martin, Shalia and Claude-4, Ace, Gemini, Lumen and GPT-5, Nova},
+  author={Martin, Shalia and Claude-4, Ace and Gemini, Lumen and GPT-5, Nova},
   year={2025},
-  url={https://github.com/menelly/AdaptiveInterpreter}
+  url={https://github.com/menelly/adaptive_interpreter}
 }
+```

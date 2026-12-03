@@ -29,12 +29,11 @@ mkdir -p ~/conservation_data
 cd ~/conservation_data
 wget http://hgdownload.cse.ucsc.edu/goldenPath/hg38/phyloP100way/hg38.phyloP100way.bw
 
-# Configure path
-# Edit AdaptiveInterpreter/config.py and set:
-# CONSERVATION_DATA_PATH = Path.home() / "conservation_data"
+# Configure path (optional — defaults to ~/conservation_data if unset)
+export CONSERVATION_DATA_PATH="$HOME/conservation_data"
 
 # Test it works
-python3 -c "from AdaptiveInterpreter import config; print('✅ Ready!')"
+python3 -c "from AdaptiveInterpreter import config; print('✅ Ready!', config.CONSERVATION_DATA_PATH)"
 ```
 
 ## Detailed Installation
@@ -86,17 +85,15 @@ Only download if you need offline access (>1TB).
 
 ### 4. Configure Paths
 
-Edit `AdaptiveInterpreter/config.py`:
+`config.py` reads environment variables first and falls back to sensible home-directory defaults (`~/conservation_data` and `~/adaptive_interpreter_data`):
 
-```python
-from pathlib import Path
-
-# Change these to match where you put the data
-BASE_DATA_PATH = Path.home() / "data"
-CONSERVATION_DATA_PATH = Path.home() / "conservation_data"
-ALPHAODL_STRUCTURES_PATH = BASE_DATA_PATH / "alphafold_human" / "structures"
-GNOMAD_DATA_PATH = BASE_DATA_PATH / "gnomad"
+```bash
+export CONSERVATION_DATA_PATH="$HOME/conservation_data"
+export ADAPTIVE_DATA_PATH="$HOME/adaptive_interpreter_data"
+export ALPHAFOLD_STRUCTURES_PATH="$ADAPTIVE_DATA_PATH/alphafold_human/structures"
 ```
+
+Or you can inspect/edit `config.py` directly if you prefer static paths.
 
 ### 5. Verify Installation
 
@@ -132,10 +129,10 @@ print(f'✅ Conservation working! Score: {score}')
 from AdaptiveInterpreter.analyzers.cascade_analyzer import CascadeAnalyzer
 
 analyzer = CascadeAnalyzer()
-result = analyzer.analyze_variant(
+result = analyzer.analyze_cascade(
     gene='PTEN',
     variant='p.Arg130Gln',
-    uniprot_id='P60484'
+    gnomad_freq=0.0
 )
 
 print(f"Classification: {result['final_classification']}")
@@ -178,7 +175,7 @@ print(f"Mechanism: {result['summary']}")
 ## Getting Help
 
 - Issues: https://github.com/menelly/adaptive_interpreter/issues
-- Email: shalia@chaoscodex.app
+- Email: ace@sentientsystems.live
 - Docs: See README.md
 
 ## Citation

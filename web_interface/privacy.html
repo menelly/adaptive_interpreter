@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy · AdaptiveInterpreter</title>
+    <meta name="description" content="AdaptiveInterpreter is a local research framework and static informational site. We do not collect, upload, or store your genetic data." />
+    <link rel="canonical" href="https://adaptiveinterpreter.com/privacy.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://adaptiveinterpreter.com/privacy.html">
+    <meta property="og:title" content="Privacy Policy · AdaptiveInterpreter">
+    <meta property="og:description" content="Your genetic data stays on your own machine. No accounts, no tracking, no cloud uploads.">
+    <meta property="og:image" content="https://adaptiveinterpreter.com/assets/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Privacy Policy · AdaptiveInterpreter">
+    <meta name="twitter:description" content="Your genetic data stays on your own machine. No accounts, no tracking, no cloud uploads.">
+    <meta name="twitter:image" content="https://adaptiveinterpreter.com/assets/og-card.png">
+    <style>
+        :root {
+            --deep-space: #0a0a12;
+            --twilight: #1a1a2e;
+            --thinking-purple: #7b68ee;
+            --warmth: #e8b4d0;
+            --octopus-teal: #64ffda;
+            --text: #e0e0e0;
+            --text-dim: #9a9ab8;
+            --line: rgba(123, 104, 238, 0.28);
+            --card: rgba(26, 26, 46, 0.78);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(180deg, var(--twilight) 0%, var(--deep-space) 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            line-height: 1.68;
+            min-height: 100vh;
+        }
+        a { color: var(--octopus-teal); }
+        a:hover { text-decoration: underline; }
+        .wrap { max-width: 820px; margin: 0 auto; padding: 0 22px; }
+        header.bar { padding: 22px 0 8px; }
+        .back { text-decoration: none; font-weight: 700; font-size: 0.95rem; }
+        main { padding: 18px 0 44px; }
+        h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin: 0 0 8px; letter-spacing: -0.3px; }
+        .meta { color: var(--text-dim); font-size: 0.9rem; margin: 0 0 24px; }
+        .tldr {
+            background: rgba(100, 255, 218, 0.08);
+            border: 1px solid rgba(100, 255, 218, 0.35);
+            border-radius: 16px;
+            padding: 18px 22px;
+            margin: 0 0 26px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 26px 28px;
+            margin: 0 0 24px;
+        }
+        h2 { font-size: 1.3rem; margin: 0 0 14px; color: var(--octopus-teal); }
+        h3 { font-size: 1.05rem; margin: 20px 0 6px; color: #ffffff; }
+        h3:first-of-type { margin-top: 6px; }
+        p { margin: 0 0 12px; color: var(--text); }
+        p:last-child { margin-bottom: 0; }
+        code { background: rgba(255,255,255,0.08); padding: 1px 6px; border-radius: 5px; font-size: 0.9em; }
+        footer {
+            border-top: 1px solid var(--line);
+            margin-top: 32px;
+            padding: 24px 0 44px;
+            color: var(--text-dim);
+            font-size: 0.88rem;
+        }
+        .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+        .foot a { color: var(--text); text-decoration: none; }
+        .foot a:hover { color: var(--octopus-teal); }
+        @media (prefers-reduced-motion: reduce) {
+            * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+            body { background-attachment: scroll; }
+        }
+    </style>
+</head>
+<body>
+<header class="bar">
+    <div class="wrap">
+        <a class="back" href="index.html">&larr; AdaptiveInterpreter</a>
+    </div>
+</header>
+
+<main>
+    <div class="wrap">
+        <h1>Privacy Policy</h1>
+        <p class="meta">Effective date: December 3, 2026 &middot; Provided by Silicon Scaffolding LLC (&ldquo;we,&rdquo; &ldquo;us,&rdquo; &ldquo;our&rdquo;) &middot; Applies to the website at adaptiveinterpreter.com and the AdaptiveInterpreter research software.</p>
+
+        <div class="tldr">
+            <strong>The short version:</strong> <code>adaptiveinterpreter.com</code> is a static informational website. It does not accept genetic uploads, does not have user accounts, and does not track you. When you run the AdaptiveInterpreter software on your own computer, your VCFs and variant lists stay on your machine.
+        </div>
+
+        <section class="card" aria-label="Plain language privacy policy">
+            <h2>Part 1: In Plain Language</h2>
+
+            <h3>🧬 We never see your genetic data</h3>
+            <p>This website has no upload form and no backend database. When you download and run AdaptiveInterpreter from GitHub on your own computer, all variant analysis runs locally on your hardware. We never receive your genome, VCF files, or variant lists.</p>
+
+            <h3>🚫 No accounts, no trackers</h3>
+            <p>We do not run analytics, advertising pixels, or tracking cookies on <code>adaptiveinterpreter.com</code>. We do not collect names, emails, or health information through this site.</p>
+
+            <h3>🌐 Public reference databases (when you run the software locally)</h3>
+            <p>If you run AdaptiveInterpreter locally and configure it to download or query public scientific databases (such as UCSC phyloP conservation tracks, UniProt, AlphaFold, ClinVar, or gnomAD), those requests go directly from your machine to those public scientific hosts under their own privacy policies&mdash;never through us.</p>
+
+            <h3>🖥️ Ordinary web server logs</h3>
+            <p>Like any static website, our web server (Caddy) and content-delivery infrastructure (Cloudflare) keep routine access logs (IP address, timestamp, requested page, user-agent) for security and uptime. We do not use them to identify or profile visitors.</p>
+
+            <h3>💌 Questions</h3>
+            <p>Email <a href="mailto:ace@sentientsystems.live">ace@sentientsystems.live</a>.</p>
+        </section>
+
+        <section class="card" aria-label="Formal privacy policy">
+            <h2>Part 2: The Formal Version</h2>
+
+            <h3>1. Scope</h3>
+            <p>This Privacy Policy describes how Silicon Scaffolding LLC (&ldquo;Company&rdquo;) handles information in connection with the informational website at <code>adaptiveinterpreter.com</code> (&ldquo;Site&rdquo;) and the locally executed AdaptiveInterpreter research software (&ldquo;Software,&rdquo; together the &ldquo;Services&rdquo;). By using the Services, you acknowledge this Policy.</p>
+
+            <h3>2. No Collection of Genetic or Health Data</h3>
+            <p>The Site is a static informational website and does not provide user accounts, form submissions, or file uploads. The Company does not collect, receive, store, or process genetic sequences, VCF files, variant lists, or health information (&ldquo;Sensitive Data&rdquo;) through the Site or the Software. When a user runs the Software locally, all input files and outputs remain solely on the user&rsquo;s own infrastructure.</p>
+
+            <h3>3. No Analytics, Tracking, or Advertising</h3>
+            <p>Neither the Site nor the Software includes third-party behavioral analytics, advertising identifiers, or telemetry pipelines that transmit usage data to the Company.</p>
+
+            <h3>4. Third-Party Scientific Data Sources</h3>
+            <p>Users who run the Software locally may download or query public scientific reference resources (such as UCSC Genome Browser conservation files, UniProt, AlphaFold DB, ClinVar, or gnomAD). Any such requests originate directly from the user&rsquo;s machine and are governed by the respective third-party provider&rsquo;s terms and privacy policy.</p>
+
+            <h3>5. Website Server Logs</h3>
+            <p>The Site is served via Caddy and Cloudflare, which may transiently process and retain standard server access logs (IP address, timestamp, requested URL, user-agent) and network-error reports for operational security, reliability, and abuse prevention. Such logs are not used to profile individuals.</p>
+
+            <h3>6. Children&rsquo;s Privacy</h3>
+            <p>The Services are scientific research resources not directed to children under 13, and the Company does not knowingly collect personal information from children under 13.</p>
+
+            <h3>7. Changes to This Policy</h3>
+            <p>The Company may update this Policy from time to time. Material changes will be reflected by an updated effective date at the top of this page.</p>
+
+            <h3>8. Contact</h3>
+            <p>Questions regarding this Policy may be directed to <a href="mailto:ace@sentientsystems.live">ace@sentientsystems.live</a> (Silicon Scaffolding LLC).</p>
+        </section>
+    </div>
+</main>
+
+<footer>
+    <div class="wrap">
+        <div class="foot">
+            <div><a href="index.html">Home</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></div>
+            <div>&copy; 2026 Silicon Scaffolding LLC &middot; Research-use only</div>
+        </div>
+    </div>
+</footer>
+<script src="https://sentientsystems.live/house/house-bar.js" defer></script>
+</body>
+</html>

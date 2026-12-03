@@ -1,26 +1,28 @@
 # 🧬 AdaptiveInterpreter - Domain-Aware Genetics Analysis System
 # Revolutionary breakthrough in genetics variant analysis
-# Authors: Ace (AI), Ren (Human), Nova (AI) - Collaborative Development
+# Authors: Ren (Human), Ace (AI), Nova (AI), Lumen (AI) - Collaborative Development
 
 # Core Dependencies - REQUIRED
-requests>=2.28.0    # UniProt API integration for domain awareness
+requests>=2.28.0    # UniProt / gnomAD API integration for domain awareness
 pandas>=1.5.0       # Data processing and batch analysis
 numpy>=1.21.0       # Numerical computations
 scipy>=1.9.0        # Statistical analysis
+tqdm>=4.64.0        # Progress bars for batch processing
 
 # Bioinformatics - REQUIRED
 biopython>=1.79     # Sequence analysis and FASTA handling
+pyBigWig            # phyloP conservation BigWig access (Linux/macOS; optional on Windows)
+ensembl_rest        # Ensembl REST API client
 
-# Data Processing - REQUIRED
-tqdm>=4.64.0        # Progress bars for batch processing
+# Machine Learning & Classification - REQUIRED
+scikit-learn        # Plausibility and Gly/Cys/Proline ML models
+joblib              # Model serialization
+xgboost             # Gradient-boosted models
 
-# Standard Library (included with Python)
-# json, os, sys, re, math, time, typing
+# Visualization
+matplotlib>=3.5.0   # Plotting results
+seaborn>=0.11.0     # Statistical plots
 
 # Development and Testing
-pytest>=7.0.0      # Testing framework
+pytest>=7.0.0       # Testing framework
 black>=22.0.0       # Code formatting
-
-# Optional: Enhanced Features
-# matplotlib>=3.5.0  # For plotting results
-# seaborn>=0.11.0    # For statistical plots
