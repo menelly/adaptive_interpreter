@@ -80,7 +80,7 @@ AdaptiveInterpreter reframes variant interpretation for dominant negative effect
 ---
 
 ## Acknowledgements
-We thank Lasse (PhD, genetics; h‑index 57) for expert review and red‑flag checks. Remaining errors are our own.
+We thank an external expert reviewer (genetics) for review and red‑flag checks. Remaining errors are our own.
 
 ## Data and Code Availability
 Source code and documentation: `Ace/AdaptiveInterpreter/` (this repository). Validation tables and configuration will be included as supplementary materials.
