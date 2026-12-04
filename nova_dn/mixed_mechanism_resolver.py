@@ -19,9 +19,14 @@ This framework ensures:
 - Synergy math combines weak hits when biology supports it
 """
 
-from typing import Dict, Tuple, List, Any
+from typing import Dict, Tuple, List, Any, Optional
 import math
 from .analyzer import NovaDNAnalyzer
+from .nmd_incorporation_gate import (
+    IncorporationGateResult,
+    TranscriptExonStructure,
+    evaluate_nmd_incorporation_gate,
+)
 
 
 class UnifiedMechanismResolver:
@@ -109,6 +114,9 @@ class UnifiedMechanismResolver:
         elif variant_type == "nonsense":
             lof_score, dn_score, gof_score = self.resolve_nonsense(seq, pos1, ref, alt, context)
 
+        elif variant_type in ("start_loss", "start_lost"):
+            lof_score, dn_score, gof_score = 1.0, 0.0, 0.0
+
         else:  # missense (default)
             lof_score, dn_score, gof_score = self.resolve_missense(seq, pos1, ref, alt, context)
 
@@ -190,7 +198,7 @@ class UnifiedMechanismResolver:
         """
         print(f"🧬 Frameshift Analysis")
 
-        if self.triggers_nmd(seq, pos1, context):
+        if self.triggers_nmd(seq, pos1, context, variant_type="frameshift"):
             print(f"   Early frameshift → NMD → pure LOF")
             return 1.0, 0.0, 0.0
         else:
@@ -426,18 +434,57 @@ class UnifiedMechanismResolver:
 
     # NOVA'S SPLICE/FRAMESHIFT HELPER FUNCTIONS
 
-    def triggers_nmd(self, seq: str, pos1: int, context: Dict) -> bool:
+    def evaluate_incorporation_gate(
+        self,
+        seq: str,
+        pos1: int,
+        context: Optional[Dict] = None,
+        variant_type: str = "nonsense",
+    ) -> IncorporationGateResult:
+        """
+        🧬 PROTEIN-INCORPORATION / NMD GATE
+
+        Delegates to `nova_dn.nmd_incorporation_gate.evaluate_nmd_incorporation_gate`,
+        using exon-aware NMD rules (55-nt final-junction rule, single-exon escape,
+        start-proximal re-initiation escape) whenever transcript exon structure is
+        present in `context`, and falling back to a conservative position-only rule
+        when exon coordinates are absent.
+        """
+        ctx = context or {}
+        exon_structure = ctx.get("exon_structure")
+        if isinstance(exon_structure, dict):
+            if "coding_exon_lengths_nt" in exon_structure and exon_structure["coding_exon_lengths_nt"]:
+                exon_structure = TranscriptExonStructure.from_coding_exon_lengths(
+                    exon_structure["coding_exon_lengths_nt"]
+                )
+            elif "coding_exon_count" in exon_structure and "cds_length_nt" in exon_structure:
+                exon_structure = TranscriptExonStructure(
+                    coding_exon_count=int(exon_structure["coding_exon_count"]),
+                    cds_length_nt=int(exon_structure["cds_length_nt"]),
+                    last_exon_junction_cds_nt=exon_structure.get("last_exon_junction_cds_nt"),
+                )
+            else:
+                exon_structure = None
+
+        gate_result = evaluate_nmd_incorporation_gate(
+            variant=ctx.get("variant"),
+            variant_type=ctx.get("variant_type", variant_type),
+            aa_position=pos1,
+            protein_length=len(seq) if seq else None,
+            cds_pos_nt=ctx.get("cds_pos_nt"),
+            exon_structure=exon_structure,
+        )
+        self.last_nmd_gate_result = gate_result
+        return gate_result
+
+    def triggers_nmd(self, seq: str, pos1: int, context: Dict, variant_type: str = "nonsense") -> bool:
         """
         🧬 NONSENSE-MEDIATED DECAY PREDICTION
 
-        Simplified NMD rule: variants in first ~75% of coding sequence
-        typically trigger NMD.
+        Uses `evaluate_nmd_incorporation_gate` (exon-aware when exon coordinates
+        are supplied in `context`; conservative position-only fallback otherwise).
         """
-        seq_len = len(seq)
-        relative_pos = pos1 / seq_len
-
-        # Simplified NMD rule
-        return relative_pos < 0.75
+        return self.evaluate_incorporation_gate(seq, pos1, context=context, variant_type=variant_type).nmd_predicted
 
     def truncates_interface(self, seq: str, pos1: int, context: Dict) -> bool:
         """
