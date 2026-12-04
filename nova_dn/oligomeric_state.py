@@ -48,8 +48,14 @@ the ones that did.
 
 So this module deliberately computes ONE HALF of the answer and says so:
 
-    residual function = (1 - damage) ** n     IF the mutant subunit is made and incorporated
-    residual function = 1 - 0.5 * damage      IF it is not (ordinary loss of function)
+    residual function = (1 - 0.5 * damage) ** n   IF the mutant subunit is made and incorporated
+    residual function = 1 - 0.5 * damage          IF it is not (ordinary loss of function)
+
+The `0.5 *` is load-bearing and easy to drop: a HETEROZYGOUS carrier draws each subunit slot
+from a pool that is only half mutant, so a completely dead allele (damage = 1.0) leaves
+0.5 ** n clean assemblies, not 0. At n = 4 that is 6.25%, not zero. Writing it as
+`(1 - damage) ** n` would say a single bad allele abolishes the protein entirely, which is
+wrong for every heterozygote and would make every dominant-negative variant look lethal.
 
 The "is it incorporated?" half belongs to `nmd_incorporation_gate` (is the protein made at all?)
 and to stability prediction (does it survive folding?). This module will not guess at it, and
