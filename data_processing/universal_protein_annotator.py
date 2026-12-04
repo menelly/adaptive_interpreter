@@ -8,8 +8,242 @@ import requests
 import re
 import json
 import os
-from typing import Dict, List, Tuple, Optional
+from typing import Any, Dict, List, Tuple, Optional
 import time
+
+
+# Known UniProtKB / GOA GoEvidenceType "assigned by" source tokens that should
+# be stored separately from GO term labels when parsing UniProt GO xrefs or
+# reading legacy cached `*_domains.json` files.
+KNOWN_GO_EVIDENCE_SOURCES = frozenset({
+    # Frequently encountered UniProtKB / GOA evidence attribution sources
+    "ARUK-UCL",
+    "BHF-UCL",
+    "CAFA",
+    "ComplexPortal",
+    "Ensembl",
+    "GO_Central",
+    "GOC",
+    "HPA",
+    "InterPro",
+    "MGI",
+    "NTNU_SB",
+    "Reactome",
+    "UniProtKB",
+    "UniProtKB-KW",
+    "UniProtKB-SubCell",
+    # Additional standard UniProtKB / GOA evidence attribution sources
+    "AGD",
+    "AgBase",
+    "ARBA",
+    "AspGD",
+    "BHF",
+    "CACAO",
+    "CGD",
+    "CORUM",
+    "DFLAT",
+    "DictyBase",
+    "DIP",
+    "DisProt",
+    "EBI",
+    "ECOCYC",
+    "FB",
+    "FlyBase",
+    "GDB",
+    "GeneDB",
+    "GOA",
+    "GR",
+    "HAMAP",
+    "HGNC",
+    "IMEx",
+    "IntAct",
+    "JCVI",
+    "LifeMap",
+    "MINT",
+    "NCBIGene",
+    "PANTHER",
+    "ParkinsonsUK-UCL",
+    "PINC",
+    "PomBase",
+    "PRO",
+    "RGD",
+    "RNAcentral",
+    "SGD",
+    "SIGNOR",
+    "SynGO",
+    "TAIR",
+    "TIGR",
+    "TreeGrafter",
+    "UCL",
+    "UniPathway",
+    "UniProt",
+    "UniProtKB-ARBA",
+    "UniProtKB-EC",
+    "UniProtKB-UniRule",
+    "UniRule",
+    "UOS_MCB",
+    "WB",
+    "WormBase",
+    "ZFIN",
+})
+
+GO_EVIDENCE_CODES = frozenset({
+    "EXP", "IDA", "IPI", "IMP", "IGI", "IEP",
+    "HTP", "HDA", "HMP", "HGI", "HEP",
+    "IBA", "IBD", "IKR", "IRD",
+    "ISS", "ISO", "ISA", "ISM", "IGC", "RCA",
+    "TAS", "NAS", "IC", "ND", "IEA",
+})
+
+
+def is_go_evidence_source(token: str) -> bool:
+    """Return True if a token is a GOA/UniProt evidence-source attribution rather than a GO term."""
+    if not isinstance(token, str):
+        return False
+    t = token.strip()
+    if not t or " " in t:
+        return False
+    if t in KNOWN_GO_EVIDENCE_SOURCES:
+        return True
+    if t.startswith("UniProtKB-"):
+        return True
+    return False
+
+
+def parse_uniprot_go_xrefs(xrefs: Optional[List[Dict[str, Any]]]) -> Dict[str, Any]:
+    """
+    Parse UniProtKB `uniProtKBCrossReferences` GO entries strictly by property key.
+
+    Each UniProtKB GO cross-reference carries separate properties:
+      - `{"key": "GoTerm", "value": "F:identical protein binding"}`
+      - `{"key": "GoEvidenceType", "value": "IPI:BHF-UCL"}`
+
+    Separating them by `prop["key"]` keeps evidence sources (e.g., `BHF-UCL`,
+    `GO_Central`, `UniProtKB-KW`, `Reactome`) out of `go_terms`, while
+    preserving the exact `(id, aspect, term, evidence_code, evidence_source)`
+    pairing in `go_annotations`.
+    """
+    go_ids: List[str] = []
+    go_terms: List[str] = []
+    go_evidence_sources: List[str] = []
+    go_annotations: List[Dict[str, str]] = []
+    seen_annotations = set()
+
+    for x in (xrefs or []):
+        if not isinstance(x, dict) or x.get("database") != "GO":
+            continue
+
+        go_id = (x.get("id") or "").strip()
+        if go_id:
+            go_ids.append(go_id)
+
+        aspect = ""
+        term = ""
+        evidence_code = ""
+        evidence_source = ""
+
+        for prop in (x.get("properties") or []):
+            if not isinstance(prop, dict):
+                continue
+            key = (prop.get("key") or "").strip()
+            val = (prop.get("value") or "").strip()
+            if not val:
+                continue
+
+            if key == "GoTerm":
+                if ":" in val:
+                    prefix, rest = val.split(":", 1)
+                    if prefix.strip() in ("F", "P", "C"):
+                        aspect = prefix.strip()
+                        term = rest.strip()
+                    else:
+                        term = val
+                else:
+                    term = val
+            elif key == "GoEvidenceType":
+                if ":" in val:
+                    ev_code, ev_src = val.split(":", 1)
+                    evidence_code = ev_code.strip()
+                    evidence_source = ev_src.strip()
+                else:
+                    evidence_code = val
+
+        if term:
+            go_terms.append(term)
+        if evidence_source:
+            go_evidence_sources.append(evidence_source)
+
+        if go_id or term:
+            ann_key = (go_id, aspect, term, evidence_code, evidence_source)
+            if ann_key not in seen_annotations:
+                seen_annotations.add(ann_key)
+                go_annotations.append({
+                    "id": go_id,
+                    "aspect": aspect,
+                    "term": term,
+                    "evidence_code": evidence_code,
+                    "evidence_source": evidence_source,
+                })
+
+    go_annotations.sort(key=lambda a: (a["id"], a["aspect"], a["term"], a["evidence_code"], a["evidence_source"]))
+
+    return {
+        "go_ids": sorted(set(go_ids)),
+        "go_terms": sorted(set(go_terms)),
+        "go_evidence_sources": sorted(set(go_evidence_sources)),
+        "go_annotations": go_annotations,
+    }
+
+
+def sanitize_cached_go_fields(cached_data: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Clean legacy cached UniProt feature dicts on read without mutating disk files.
+
+    Separates leaked GoEvidenceType source tokens out of `go_terms` into
+    `go_evidence_sources`, while preserving all genuine GO terms, `go_ids`,
+    and structured `go_annotations`.
+    """
+    if not isinstance(cached_data, dict):
+        return cached_data
+
+    cleaned = dict(cached_data)
+    raw_terms = cached_data.get("go_terms") or []
+    raw_sources = list(cached_data.get("go_evidence_sources") or [])
+    raw_ids = cached_data.get("go_ids") or []
+
+    clean_terms: List[str] = []
+    sources: List[str] = [s.strip() for s in raw_sources if isinstance(s, str) and s.strip()]
+
+    for entry in raw_terms:
+        if not isinstance(entry, str):
+            continue
+        token = entry.strip()
+        if not token:
+            continue
+
+        # Handle any unsplit "IDA:BHF-UCL" evidence strings that might appear
+        if ":" in token:
+            prefix, rest = token.split(":", 1)
+            prefix_s = prefix.strip()
+            rest_s = rest.strip()
+            if prefix_s in GO_EVIDENCE_CODES and rest_s:
+                sources.append(rest_s)
+                continue
+            if prefix_s in ("F", "P", "C") and rest_s:
+                token = rest_s
+
+        if is_go_evidence_source(token):
+            sources.append(token)
+        else:
+            clean_terms.append(token)
+
+    cleaned["go_terms"] = sorted(set(clean_terms))
+    cleaned["go_ids"] = sorted(set(i.strip() for i in raw_ids if isinstance(i, str) and i.strip()))
+    cleaned["go_evidence_sources"] = sorted(set(sources))
+    if "go_annotations" not in cleaned or cleaned["go_annotations"] is None:
+        cleaned["go_annotations"] = []
+
+    return cleaned
 
 class UniversalProteinAnnotator:
     def __init__(self, cache_dir="protein_annotations_cache"):
@@ -34,7 +268,7 @@ class UniversalProteinAnnotator:
                 with open(cache_file, 'r') as f:
                     cached_data = json.load(f)
                 print(f"🔍 Using cached domain data for {uniprot_id}")
-                return cached_data
+                return sanitize_cached_go_fields(cached_data)
             except Exception as e:
                 print(f"⚠️ Cache read error for {uniprot_id}: {e}")
 
@@ -69,9 +303,11 @@ class UniversalProteinAnnotator:
                 "cleavage_sites": [],  # Where protein gets processed
                 "motifs": [],  # Functional motifs
                 "compositional_bias": [],  # Compositionally biased regions (important for HMSN-P!)
-                # 🎯 NEW! GO cross-references (IDs and term names)
+                # 🎯 NEW! GO cross-references (IDs, clean term names, evidence sources, structured annotations)
                 "go_ids": [],
-                "go_terms": []
+                "go_terms": [],
+                "go_evidence_sources": [],
+                "go_annotations": []
             }
 
             # Debug: print function extraction
@@ -79,23 +315,11 @@ class UniversalProteinAnnotator:
 
             # Extract GO terms from UniProt cross-references (offline-friendly once cached)
             try:
-                xrefs = data.get("uniProtKBCrossReferences", []) or []
-                go_ids = []
-                go_terms = []
-                for x in xrefs:
-                    if (x or {}).get("database") == "GO":
-                        go_id = x.get("id")
-                        if go_id:
-                            go_ids.append(go_id)
-                        for prop in (x.get("properties") or []):
-                            val = (prop.get("value") or "").strip()
-                            if val:
-                                # Typical format: "F:protein binding" / "P:signal transduction" / "C:nucleus"
-                                term = val.split(":", 1)[1].strip() if ":" in val else val
-                                go_terms.append(term)
-                # De-duplicate, store
-                features["go_ids"] = sorted(set(go_ids))
-                features["go_terms"] = sorted(set(go_terms))
+                parsed_go = parse_uniprot_go_xrefs(data.get("uniProtKBCrossReferences", []))
+                features["go_ids"] = parsed_go["go_ids"]
+                features["go_terms"] = parsed_go["go_terms"]
+                features["go_evidence_sources"] = parsed_go["go_evidence_sources"]
+                features["go_annotations"] = parsed_go["go_annotations"]
             except Exception as ge:
                 print(f"⚠️ GO extraction failed for {uniprot_id}: {ge}")
 
@@ -122,7 +346,15 @@ class UniversalProteinAnnotator:
         except Exception as e:
             print(f"UniProt API failed for {uniprot_id}: {e}")
             # Minimal offline structure, so downstream can still read 'function' and 'go_terms'
-            return {"uniprot_id": uniprot_id, "function": "", "go_terms": [], "go_ids": [], "error": str(e)}
+            return {
+                "uniprot_id": uniprot_id,
+                "function": "",
+                "go_terms": [],
+                "go_ids": [],
+                "go_evidence_sources": [],
+                "go_annotations": [],
+                "error": str(e),
+            }
     
     def _extract_gene_name(self, data: Dict) -> str:
         """Extract primary gene name"""
@@ -394,15 +626,18 @@ class UniversalProteinAnnotator:
     
     def _format_for_nova(self, gene_name: str, features: Dict) -> Dict:
         """Format annotations for Nova's context system"""
+        clean_features = sanitize_cached_go_fields(features)
         nova_format = {
-            "uniprot_id": features.get("uniprot_id"),
-            "sequence_length": features.get("length", 0),
-            "function": features.get("function", ""),
-            "sequence": features.get("sequence", ""),
-            "domains": features.get("domains", []),
-            # Expose GO to BiologicalRouter/plausibility systems
-            "go_terms": features.get("go_terms", []),
-            "go_ids": features.get("go_ids", [])
+            "uniprot_id": clean_features.get("uniprot_id"),
+            "sequence_length": clean_features.get("length", 0),
+            "function": clean_features.get("function", ""),
+            "sequence": clean_features.get("sequence", ""),
+            "domains": clean_features.get("domains", []),
+            # Expose clean GO terms + paired annotations to downstream systems
+            "go_terms": clean_features.get("go_terms", []),
+            "go_ids": clean_features.get("go_ids", []),
+            "go_evidence_sources": clean_features.get("go_evidence_sources", []),
+            "go_annotations": clean_features.get("go_annotations", []),
         }
 
         # Map to Nova's expected fields
